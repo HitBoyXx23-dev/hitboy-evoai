@@ -1,6 +1,7 @@
 import {autoTranscribe} from './auto-transcribe.js';
 import {autoMusic} from './auto-music.js';
-import {windowsSpeech} from './windows-speech.js';
+import {neuralSpeech} from './neural-speech.js';
+import {animatedPreview} from './auto-video.js';
 import {imageFallback} from "./image-fallback.js";
 import {installEngine,enginePreferences,detectGraphics} from './auto-engine.js';
 import {prepareAutoImage} from './auto-image-assets.js';
@@ -33,4 +34,4 @@ export function requestMedia(config,backends,{readPlan=readAssetPlan,prepare=pre
   return run(prompt,options);
  }]));
 }
-export async function configuredMedia({readConfig=readMediaConfig,platform=process.platform,arch=process.arch,detect=detectGraphics,install=installEngine,prepareImage=prepareAutoImage,generate=nativeImage}={}){const config=await readConfig();const backends=requestMedia(config,mediaBackends(config));if((!backends.image||config.image?.discovered)&&platform==='win32'&&arch==='x64')backends.image=async(prompt,options={})=>{const preferences=enginePreferences(options.device,await detect());const {imageProfile}=await import('./image-setup.js');return imageFallback(prompt,{...options,onProgress:console.log},{preferences,install,prepare:async o=>{await prepareImage(o);return 'models/image/v1-5-pruned-emaonly.safetensors';},profile:imageProfile,generate,onFailure:(kind,e)=>console.warn('Image backend '+kind+' failed: '+e.message)});};if(platform==='win32'&&!backends.speech)backends.speech=windowsSpeech;if(!backends.music)backends.music=autoMusic;if(!backends.transcribe)backends.transcribe=autoTranscribe;return backends;}
+export async function configuredMedia({readConfig=readMediaConfig,platform=process.platform,arch=process.arch,detect=detectGraphics,install=installEngine,prepareImage=prepareAutoImage,generate=nativeImage}={}){const config=await readConfig();const backends=requestMedia(config,mediaBackends(config));if((!backends.image||config.image?.discovered)&&platform==='win32'&&arch==='x64')backends.image=async(prompt,options={})=>{const preferences=enginePreferences(options.device,await detect());const {imageProfile}=await import('./image-setup.js');return imageFallback(prompt,{...options,onProgress:console.log},{preferences,install,prepare:async o=>{await prepareImage(o);return 'models/image/v1-5-pruned-emaonly.safetensors';},profile:imageProfile,generate,onFailure:(kind,e)=>console.warn('Image backend '+kind+' failed: '+e.message)});};if(platform==='win32'&&!backends.speech)backends.speech=neuralSpeech;if(!backends.video&&backends.image)backends.video=animatedPreview(backends.image);if(!backends.music)backends.music=autoMusic;if(!backends.transcribe)backends.transcribe=autoTranscribe;return backends;}

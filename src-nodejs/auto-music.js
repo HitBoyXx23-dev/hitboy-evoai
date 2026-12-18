@@ -7,7 +7,7 @@ export async function runtime(){
  if(!pending)pending=(async()=>{
   try{await access(new URL('../node_modules/@huggingface/transformers/package.json',import.meta.url));}catch(e){if(e.code!=='ENOENT')throw e;
    console.log('Installing optional music inference runtime...');
-   await new Promise((ok,fail)=>{const win=process.platform==='win32';const args=['install','--no-save','--no-package-lock','--no-fund','@huggingface/transformers@3.7.2'];const child=spawn(win?'cmd.exe':'npm',win?['/d','/c','npm',...args]:args,{cwd:new URL('../',import.meta.url),shell:false,stdio:'inherit',windowsHide:true});child.once('error',fail);child.once('close',c=>c===0?ok():fail(Error('Music runtime installation failed: '+c)));});
+   await new Promise((ok,fail)=>{const win=process.platform==='win32';const args=['install','--no-save','--no-package-lock','--no-fund','@huggingface/transformers@3.7.2','kokoro-js@1.2.1'];const child=spawn(win?'cmd.exe':'npm',win?['/d','/c','npm',...args]:args,{cwd:new URL('../',import.meta.url),shell:false,stdio:'inherit',windowsHide:true});child.once('error',fail);child.once('close',c=>c===0?ok():fail(Error('Music runtime installation failed: '+c)));});
   }return import('@huggingface/transformers');
  })().catch(e=>{pending=undefined;throw e;});return pending;
 }
@@ -17,8 +17,11 @@ export function encodeWav(audio,rate){
  for(let i=0;i<audio.length;i++){if(!Number.isFinite(audio[i]))throw Error('Nonfinite audio sample');b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,audio[i]))*32767),44+i*2);}return b;
 }
 export async function autoMusic(prompt,{signal,onProgress=console.log}={}){
- signal?.throwIfAborted();const {pipeline,env}=await runtime();env.cacheDir=resolve('models','transformers');env.allowLocalModels=false;
+ signal?.throwIfAborted();const {AutoTokenizer,MusicgenForConditionalGeneration,env}=await runtime();env.cacheDir=resolve('models','transformers');env.allowLocalModels=false;
  onProgress('Preparing MusicGen ONNX model (first use downloads weights; CPU inference)...');
- const generator=await pipeline('text-to-audio','Xenova/musicgen-small',{device:'cpu',dtype:'fp32',progress_callback:e=>{if(e.status==='initiate')onProgress('Downloading '+e.file);}});
- try{signal?.throwIfAborted();const result=await generator(prompt,{max_new_tokens:128});signal?.throwIfAborted();const wav=encodeWav(result.audio,result.sampling_rate);await mkdir('outputs',{recursive:true});const output=resolve('outputs',randomUUID()+'.wav');try{await writeFile(output,wav,{flag:'wx'});return output;}catch(e){if(e.code!=='EEXIST')await rm(output,{force:true});throw e;}}finally{await generator.dispose();}
+ const repo='Xenova/musicgen-small';
+ if(!MusicgenForConditionalGeneration)throw Error('Installed Transformers runtime lacks MusicGen support');
+ const tokenizer=await AutoTokenizer.from_pretrained(repo);
+ const generator=await MusicgenForConditionalGeneration.from_pretrained(repo,{device:'cpu',dtype:'fp32',progress_callback:e=>{if(e.status==='initiate')onProgress('Downloading '+e.file);}});
+ try{signal?.throwIfAborted();const inputs=await tokenizer(prompt,{padding:true});const result=await generator.generate({...inputs,max_new_tokens:256,do_sample:true,guidance_scale:3});signal?.throwIfAborted();const wav=encodeWav(result.data,32000);await mkdir('outputs',{recursive:true});const output=resolve('outputs',randomUUID()+'.wav');try{await writeFile(output,wav,{flag:'wx'});return output;}catch(e){if(e.code!=='EEXIST')await rm(output,{force:true});throw e;}}finally{await generator.dispose();}
 }
