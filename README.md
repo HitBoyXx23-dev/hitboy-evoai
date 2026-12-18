@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.78. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.79. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -13,3 +13,6 @@ New: `/transcribe path-to-file.wav` automatically prepares Whisper tiny English 
 
 ## Local GGUF import
 Create a `local-models` folder next to run.bat and place compatible GGUF files there. Start the app, enter `/use` to list models, then `/use local-import-1` (or the displayed ID). No JSON registration is required. Imported model parameter counts are unknown and excluded from totals. Header validation does not guarantee inference compatibility. Use models you have permission to run.
+
+### v0.10.79 media update
+Music uses the dedicated MusicGen model class rather than the speech pipeline. Neural speech attempts Kokoro first, with Windows SAPI fallback; `/speech --voice am_michael Hello` selects a voice. Video defaults to a four-second animated still preview if no native video backend is configured; FFmpeg must be installed on PATH. This is not neural video generation. Windows inference and package availability are not verified for these changes.
