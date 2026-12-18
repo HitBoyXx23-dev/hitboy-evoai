@@ -1,0 +1,6 @@
+import {evaluateRouter} from "./mosaic-evaluate.js";
+import {calibrate} from "./mosaic-distill.js";
+import {readFile} from 'node:fs/promises';
+import {mosaic} from './mosaic.js';
+import {createRouter,routedForward} from './mosaic-router.js';
+export async function mosaicRun(file){const spec=JSON.parse(await readFile(file,'utf8'));const {width,count,weights}=spec.router;let router=createRouter(width,count,weights);if(spec.entries.length!==count)throw Error('Router/expert count mismatch');let loss=spec.samples?.length?router.train(spec.samples,spec.training):null;const engine=mosaic();try{if(spec.pairs?.length){const c=await calibrate(engine,spec.entries,spec.pairs,spec.training);router=createRouter(c.router.width,c.router.count,c.router.weights);loss=c.loss;}const result=await routedForward(engine,router,Float32Array.from(spec.input),spec.entries,spec.k??1);const evaluation=spec.validation?.length?await evaluateRouter(engine,spec.entries,router.export(),spec.validation,spec.evaluation):null;return {evaluation,loss,selected:result.selected,executedParameters:result.executedParameters,output:Array.from(result.out),status:engine.status(),router:router.export()};}finally{await engine.clear();}}

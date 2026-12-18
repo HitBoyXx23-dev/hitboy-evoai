@@ -1,0 +1,25 @@
+[
+  {
+    "id": "core-small",
+    "parametersB": 4,
+    "weightGB": 3,
+    "uri": "hf:Qwen/Qwen3-4B-GGUF:Q4_K_M",
+    "tasks": [
+      "general",
+      "code",
+      "math"
+    ],
+    "filename": "hf_Qwen_Qwen3-4B.Q4_K_M.gguf"
+  },
+  {
+    "id": "reasoning-specialist",
+    "parametersB": 1.5,
+    "weightGB": 1.2,
+    "uri": "hf:bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF:Q4_K_M",
+    "filename": "hf_bartowski_DeepSeek-R1-Distill-Qwen-1.5B.Q4_K_M.gguf",
+    "tasks": [
+      "math",
+      "reasoning"
+    ]
+  }
+]

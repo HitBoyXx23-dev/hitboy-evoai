@@ -1,0 +1,8 @@
+// CPU reference implementation of an isolated BF16 SwiGLU expert. Not a language model.
+export function decodeBF16(buf){if(buf.length%2)throw Error('Invalid BF16 length');const out=new Float32Array(buf.length/2);const scratch=new DataView(new ArrayBuffer(4));for(let i=0;i<out.length;i++){scratch.setUint32(0,buf.readUInt16LE(i*2)<<16,true);out[i]=scratch.getFloat32(0,true);}return out;}
+export function matvec(w,x,rows){if(!Number.isInteger(rows)||rows<1||w.length!==rows*x.length)throw Error('Shape mismatch');const y=new Float32Array(rows);for(let r=0;r<rows;r++){let s=0;for(let c=0;c<x.length;c++)s+=w[r*x.length+c]*x[c];y[r]=s;}return y;}
+export function expertForward({gate,up,down},x,inner){const g=matvec(gate,x,inner),u=matvec(up,x,inner);for(let i=0;i<inner;i++)g[i]=g[i]/(1+Math.exp(-g[i]))*u[i];return matvec(down,g,x.length);}
+// Retain original BF16 bytes; convert individual scalars only during accumulation.
+export function validateBF16(b){if(b.length%2)throw Error('Invalid BF16 length');for(let i=0;i<b.length;i+=2)if((b.readUInt16LE(i)&0x7f80)===0x7f80)throw Error('Nonfinite weight');return b;}
+export function bf16Matvec(b,x,rows){if(!Number.isInteger(rows)||rows<1||b.length!==2*rows*x.length)throw Error('Shape mismatch');const scratch=new DataView(new ArrayBuffer(4));const y=new Float32Array(rows);let p=0;for(let r=0;r<rows;r++){let s=0;for(let c=0;c<x.length;c++,p+=2){scratch.setUint32(0,b.readUInt16LE(p)<<16,true);s+=scratch.getFloat32(0,true)*x[c];}y[r]=s;}return y;}
+export function bf16ExpertForward({gate,up,down},x,inner){const g=bf16Matvec(gate,x,inner),u=bf16Matvec(up,x,inner);for(let i=0;i<inner;i++)g[i]=g[i]/(1+Math.exp(-g[i]))*u[i];return bf16Matvec(down,g,x.length);}
