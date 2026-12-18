@@ -1,0 +1,10 @@
+import {selectedModels,describeModels} from './backbone.js';
+import {findLocal} from './local.js';
+import {resolveModelFile} from 'node-llama-cpp';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+const models=selectedModels(JSON.parse(await readFile(new URL('./models.json',import.meta.url))));
+await mkdir('models',{recursive:true});
+const paths={};
+for(const model of models) paths[model.id]=await findLocal(model) || await resolveModelFile(model.uri,'models');
+await writeFile('installed.json',JSON.stringify(paths,null,2));
+console.log('Models ready');

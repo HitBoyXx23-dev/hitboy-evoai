@@ -1,0 +1,5 @@
+const numberPattern=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+function numeric(s){s=s.trim();if(!numberPattern.test(s))return NaN;return Number(s);}
+function choice(s){return /^\s*(?:\(([A-Z])\)|([A-Z])\.?)[\s]*$/i.exec(s)?.slice(1).find(Boolean)?.toUpperCase();}
+export function validateScore(c){const metric=c.metric??'exact-match';if(!['exact-match','numeric','choice'].includes(metric))throw Error('Unknown benchmark metric');if(metric==='numeric'&&(!Number.isFinite(numeric(c.answer))||!Number.isFinite(c.tolerance??0)||(c.tolerance??0)<0))throw Error('Invalid numeric answer or tolerance');if(metric==='choice'&&!choice(c.answer))throw Error('Invalid choice answer');return metric;}
+export function score(c,output){switch(validateScore(c)){case 'numeric':{const n=numeric(output);return Number.isFinite(n)&&Math.abs(n-numeric(c.answer))<=(c.tolerance??0);}case 'choice':return choice(output)===choice(c.answer);default:return output.trim().normalize('NFC')===c.answer.trim().normalize('NFC');}}
