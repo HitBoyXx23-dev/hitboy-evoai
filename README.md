@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.116. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.117. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -121,3 +121,9 @@ If Blender is already installed, its own headless interpreter can independently 
 `/shape-image "photo.png"` directly conditions the separate [official image Shap-E checkpoint](https://huggingface.co/openai/shap-e-img2img/tree/0e0aba80f08d368aaf6af9cb93583707481cc29b) on the pixels of a still local PNG or JPEG (up to 12 MiB and 16 megapixels). It does not convert the picture to a caption, call a text model, upload the photo, or generate a depth relief. EXIF orientation is applied and transparency is composited on white. Use a centered single subject on a plain background. Results are approximate 3D predictions: unseen surfaces, edges and small details can be wrong.
 
 Reuse the **optional** CPU Python sidecar from `/shape-local`. Set `EVOAI_SHAPE_IMAGE_MODEL_DIR` to an absolute local model folder preserving the separate official vision, image processor, prior, renderer and scheduler paths in `IMAGE_FILES` in `tools/shap-e-cpu.py`. Only the three specified safetensors and pinned config files are read; do not use the legacy pickle files. Text Shap-E keeps its own `EVOAI_SHAPE_MODEL_DIR`. Ordinary Node commands do not require Python. The image pilot runs offline, float32 CPU, eight steps, guidance 3 and a 64³ geometry grid; it may take a few minutes. No Windows or 21-per-category verification is implied.
+
+## Distilled local English transcription
+
+`/transcribe --model distil-small-en "sample.wav"` and `/transcribe --model distil-medium-en "sample.wav"` select two distinct pinned official Distil-Whisper English checkpoints, using their q8 ONNX exports on CPU. The existing Tiny.en default and Tiny, Base.en and Small.en choices are unchanged. First use may download public files (about 172 MB of ONNX weights for Distil-small.en or 402 MB for Distil-medium.en); the local WAV is not uploaded. The supported input remains a local PCM WAV and neither translated output nor non-English transcription is claimed.
+
+Check the exact downloaded model files with `node tools/verify-distil-whisper-integrity.mjs distil-small-en` or `node tools/verify-distil-whisper-integrity.mjs distil-medium-en`. The small.en export needs compatibility overrides for its legacy task/language metadata; only in-memory per-call options are adjusted, never the official files. Synthesized-voice smoke tests are limited checks, not a quality benchmark.

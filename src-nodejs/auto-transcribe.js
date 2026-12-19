@@ -11,13 +11,15 @@ export function decodePcmWav(b){
  for(let i=0;i<out.length;i++){const x=i*rate/16000,a=Math.floor(x),f=x-a;out[i]=sample(a)*(1-f)+sample(Math.min(a+1,frames-1))*f;}return out;
 }
 export const whisperProfiles=Object.freeze({
+ 'distil-small-en':Object.freeze({repo:'distil-whisper/distil-small.en',revision:'c1b11b580a9dffee27951799c52d2a652c5f51cb'}),
+ 'distil-medium-en':Object.freeze({repo:'distil-whisper/distil-medium.en',revision:'6e61418885eaf4d5cc9f64e508e80ac5b4c052b7'}),
  'small-en':Object.freeze({repo:'Xenova/whisper-small.en',revision:'fa16a75f5d91e83ecb6a2ccb690f14d91ef00ca4'}),
  'base-en':Object.freeze({repo:'Xenova/whisper-base.en',revision:'95bf40a508535962c6483ead40270b2e32267508'}),
  'tiny-en':Object.freeze({repo:'Xenova/whisper-tiny.en',revision:'79fb389fc764e7c395bd330e9531d9d32ada7049'}),
  tiny:Object.freeze({repo:'Xenova/whisper-tiny',revision:'5332fcc35e32a33b86612b9a57a89be7906102b1'})
 });
 export function parseWhisperRequest(line){
- const usage='Use /transcribe [--model tiny-en|tiny|base-en|small-en] [--language en] <local WAV>';
+ const usage='Use /transcribe [--model tiny-en|tiny|base-en|small-en|distil-small-en|distil-medium-en] [--language en] <local WAV>';
  let input=line.trim(),model='tiny-en',language='en';const selected=new Set();
  while(input.startsWith('--')){
   const option=/^--(model|language)\s+(\S+)\s+(.+)$/s.exec(input);
@@ -51,7 +53,10 @@ export async function autoTranscribe(line,{signal,onProgress=console.log}={},
  });
  try{
   signal?.throwIfAborted();
-  const options={chunk_length_s:30,stride_length_s:5,...(model==='tiny'?{language,task:'transcribe'}:{})};
+  // This English-only official export supplies multilingual-style defaults.
+  // Clear them per call; leave its pinned cache and sibling model options untouched.
+  const selection=model==='tiny'?{language,task:'transcribe'}:model==='distil-small-en'?{language:null,task:null}:{};
+  const options={chunk_length_s:30,stride_length_s:5,...selection};
   const result=await encoder(audio,options);signal?.throwIfAborted();
   if(typeof result?.text!=='string')throw Error('Invalid transcription');
   return result.text;

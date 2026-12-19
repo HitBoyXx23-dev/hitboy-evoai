@@ -25,3 +25,22 @@ test('Whisper selects distinct fixed models and routes explicit language only fo
  assert.throws(()=>parseWhisperRequest('--model __proto__ sample.wav'),/Use/);
  await assert.rejects(autoTranscribe('https://example.invalid/test.wav'),/not a URL/);
 });
+
+test('Distil-Whisper routes distinct official q8 CPU checkpoints; only small.en clears incompatible upstream generation defaults',async()=>{
+ const calls=[];
+ const loadRuntime=async()=>({env:{},pipeline:async(task,repo,cli)=>{
+  assert.equal(task,'automatic-speech-recognition');
+  assert.equal(cli.device,'cpu');
+  assert.equal(cli.dtype,'q8');
+  const run=async(audio,options)=>{calls.push([repo,cli.revision,options]);return {text:'fixture'};};
+  run.dispose=async()=>{};return run;
+ }});
+ const readAudio=async()=>new Float32Array(10);
+ for(const name of ['distil-small-en','distil-medium-en'])assert.equal(await autoTranscribe('--model '+name+' fixture.wav',{onProgress:()=>{}},{loadRuntime,readAudio}),'fixture');
+ assert.deepEqual(calls,[
+  ['distil-whisper/distil-small.en','c1b11b580a9dffee27951799c52d2a652c5f51cb',{chunk_length_s:30,stride_length_s:5,language:null,task:null}],
+  ['distil-whisper/distil-medium.en','6e61418885eaf4d5cc9f64e508e80ac5b4c052b7',{chunk_length_s:30,stride_length_s:5}],
+ ]);
+ assert.equal(parseWhisperRequest('sample.wav').model,'tiny-en');
+ assert.throws(()=>parseWhisperRequest('--language es --model distil-small-en sample.wav'),/Only English/);
+});

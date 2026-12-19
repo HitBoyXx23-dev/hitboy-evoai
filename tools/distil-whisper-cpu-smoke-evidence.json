@@ -1,0 +1,212 @@
+{
+  "preview": "0.10.117",
+  "mode": "actual offline exact interactive CLI q8 ONNX CPU English speech transcription",
+  "device": "Linux x64 CPU",
+  "node": "24.24.0",
+  "transformersJs": "3.7.2",
+  "newVerifiedCheckpoints": 2,
+  "networkControl": "Preloaded fetch rejection; pinned revision caches were populated and verified before the smoke trials.",
+  "weights": [
+    {
+      "profile": "distil-small-en",
+      "repo": "distil-whisper/distil-small.en",
+      "revision": "c1b11b580a9dffee27951799c52d2a652c5f51cb",
+      "integrity": "matched-upstream-lfs-sha256",
+      "files": [
+        {
+          "file": "onnx/encoder_model_quantized.onnx",
+          "bytes": 92324820,
+          "sha256": "3b5945b90be2ae313f688f5f8b2ccc28626961a423adcc1dabc0c3c5dcdaac99"
+        },
+        {
+          "file": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 79750697,
+          "sha256": "c9b2f6ad89dfded7c52f2744accb15a413c425ba339ca560fd88d1c6187d6b43"
+        }
+      ]
+    },
+    {
+      "profile": "distil-medium-en",
+      "repo": "distil-whisper/distil-medium.en",
+      "revision": "6e61418885eaf4d5cc9f64e508e80ac5b4c052b7",
+      "integrity": "matched-upstream-lfs-sha256",
+      "files": [
+        {
+          "file": "onnx/encoder_model_quantized.onnx",
+          "bytes": 313397177,
+          "sha256": "f4aaa9e403f136976cf1f6b9deb7d951324b0bd07b8e7805ff0419c42d756005"
+        },
+        {
+          "file": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 88916901,
+          "sha256": "e744ad33f16f0a7a7a87f768d6bdf93508b670a00d9b4bfbd59a7b15f68b9171"
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "bicycle.wav": {
+      "sha256": "019af329737d870b1472850d7141b9ca2965ded9f073f6dc62fb2c1baf408164",
+      "durationSeconds": 3.02,
+      "source": "locally synthesized FFmpeg/libflite",
+      "voice": "slt",
+      "pcmBits": 16,
+      "rate": 16000,
+      "channels": 1
+    },
+    "window.wav": {
+      "sha256": "b32503cdeae40abc3857d05c5c037e4abd1ce77c10d2958f10abd3b1184eee22",
+      "durationSeconds": 2.7,
+      "source": "locally synthesized FFmpeg/libflite",
+      "voice": "awb",
+      "pcmBits": 16,
+      "rate": 16000,
+      "channels": 1
+    }
+  },
+  "cases": [
+    {
+      "edition": "open",
+      "model": "distil-small-en",
+      "filename": "bicycle.wav",
+      "reference": "The blue bicycle is standing next to the red door.",
+      "anchors": [
+        "blue",
+        "bicycle",
+        "red",
+        "door"
+      ],
+      "output": "The blue bicycle is standing next to the red door.",
+      "wordErrors": 0,
+      "referenceWordCount": 10,
+      "wer": 0
+    },
+    {
+      "edition": "open",
+      "model": "distil-small-en",
+      "filename": "window.wav",
+      "reference": "Please open the window before the train arrives.",
+      "anchors": [
+        "open",
+        "window",
+        "train",
+        "arrives"
+      ],
+      "output": "Please open the window before the train arrives.",
+      "wordErrors": 0,
+      "referenceWordCount": 8,
+      "wer": 0
+    },
+    {
+      "edition": "open",
+      "model": "distil-medium-en",
+      "filename": "bicycle.wav",
+      "reference": "The blue bicycle is standing next to the red door.",
+      "anchors": [
+        "blue",
+        "bicycle",
+        "red",
+        "door"
+      ],
+      "output": "The blue bicycle is standing next to the red door.",
+      "wordErrors": 0,
+      "referenceWordCount": 10,
+      "wer": 0
+    },
+    {
+      "edition": "open",
+      "model": "distil-medium-en",
+      "filename": "window.wav",
+      "reference": "Please open the window before the train arrives.",
+      "anchors": [
+        "open",
+        "window",
+        "train",
+        "arrives"
+      ],
+      "output": "Please open the window before the train arrives.",
+      "wordErrors": 0,
+      "referenceWordCount": 8,
+      "wer": 0
+    },
+    {
+      "edition": "private",
+      "model": "distil-small-en",
+      "filename": "bicycle.wav",
+      "reference": "The blue bicycle is standing next to the red door.",
+      "anchors": [
+        "blue",
+        "bicycle",
+        "red",
+        "door"
+      ],
+      "output": "The blue bicycle is standing next to the red door.",
+      "wordErrors": 0,
+      "referenceWordCount": 10,
+      "wer": 0
+    },
+    {
+      "edition": "private",
+      "model": "distil-small-en",
+      "filename": "window.wav",
+      "reference": "Please open the window before the train arrives.",
+      "anchors": [
+        "open",
+        "window",
+        "train",
+        "arrives"
+      ],
+      "output": "Please open the window before the train arrives.",
+      "wordErrors": 0,
+      "referenceWordCount": 8,
+      "wer": 0
+    },
+    {
+      "edition": "private",
+      "model": "distil-medium-en",
+      "filename": "bicycle.wav",
+      "reference": "The blue bicycle is standing next to the red door.",
+      "anchors": [
+        "blue",
+        "bicycle",
+        "red",
+        "door"
+      ],
+      "output": "The blue bicycle is standing next to the red door.",
+      "wordErrors": 0,
+      "referenceWordCount": 10,
+      "wer": 0
+    },
+    {
+      "edition": "private",
+      "model": "distil-medium-en",
+      "filename": "window.wav",
+      "reference": "Please open the window before the train arrives.",
+      "anchors": [
+        "open",
+        "window",
+        "train",
+        "arrives"
+      ],
+      "output": "Please open the window before the train arrives.",
+      "wordErrors": 0,
+      "referenceWordCount": 8,
+      "wer": 0
+    }
+  ],
+  "criterion": "Normalized word edit distance divided by reference word count, max 20% per trial; every fixed phrase-specific anchor required. Case and punctuation ignored.",
+  "additionalDiagnostic": {
+    "model": "distil-small-en",
+    "voice": "kal",
+    "fixtureSha256": "ebe4abf10c833c20a7f672fd29eb46d582453d2659990eb7f5d6b04f3b87da3d",
+    "reference": "Please open the window before the train arrives.",
+    "observed": "Please open window before the brain arrives.",
+    "wer": 0.25,
+    "outcome": "Did not pass; not counted among the eight final results. Same words were resynthesized using awb voice and rechecked in both editions; narrow evidence, not voice-general accuracy."
+  },
+  "limitations": [
+    "Two short synthetic English fixtures per checkpoint and edition; no live speech, broad accents, transcription benchmark, or Windows test",
+    "No weight, fixture, tokenizer/cache, or dependency files included",
+    "No v1.0 multi-category coverage claim"
+  ]
+}

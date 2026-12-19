@@ -133,3 +133,10 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - Each exact interactive edition independently generated a distinct indexed, nonplanar GLB from a different original synthetic PNG through the pinned official image-conditioned checkpoint. The model received pixels only, with no filename or text prompt; fixed seed, steps, shared renderer and decode settings.
 - Geometric bounds, binary index validation and generated vertex RGB statistics checked. Actual GLBs imported into Blender with matching counts and rendered from three angles, with differing silhouette masks. This establishes real image-conditioned model output, not exact-object reconstruction, unseen-surface fidelity, or production topology.
 - Published LFS hashes matched the vision, image prior and renderer weights. No downloads are made by the command. 51/51 tests per edition, with parity. Evidence: `tools/shap-e-image-cpu-smoke-evidence.json`. No runtime, weights, fixtures or generated meshes included. No Windows or v1.0 model-coverage claim.
+
+
+## v0.10.117 offline Distil-Whisper
+
+- Both exact interactive CLIs transcribed two known English PCM WAV fixtures on local CPU using both pinned official Distil-Whisper q8 checkpoints. All eight final trials recovered every anchor word and achieved 0% word error rate with case and punctuation ignored (gate: at most 20% for each). Model file sizes and SHA-256 digests matched published LFS metadata; fetch was disabled during inference.
+- Distil-small.en initially failed the second phrase in the separate kal synthetic-voice diagnostic (25% word error rate, missing anchor). Rerunning the same words with awb passed; the earlier failure is retained in the evidence as a voice-sensitivity limit, not counted as a pass. See `tools/distil-whisper-cpu-smoke-evidence.json`.
+- 52/52 regression tests per edition. This is narrow English synthetic input on Linux x64, not a benchmark or a Windows or 21-model-per-category claim. No model assets or audio fixtures bundled.

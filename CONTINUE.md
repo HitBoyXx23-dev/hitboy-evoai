@@ -160,3 +160,7 @@ Added the optional local CPU `/shape-local` path for the pinned official OpenAI 
 ## v0.10.116
 
 Added optional direct pixels-to-3D `/shape-image <local PNG/JPEG>` via the separately pinned image-conditioned Shap-E prior and CLIP vision encoder. No caption/text fallback or flat relief. Both model modes use the same strict indexed nonplanar GLB check, and the CPU sidecar receives only bounded still-image bytes for image mode.
+
+## v0.10.117
+
+Added the pinned official Distil-Whisper small.en and medium.en q8 CPU profiles. Preserve the model revision and published ONNX hashes; these are two actual distilled checkpoints, not aliases for the previously verified full Whisper variants. Distil-small.en requires clearing its inherited task/language flags per call because its published export otherwise looks multilingual to the runtime despite the English-only metadata.
