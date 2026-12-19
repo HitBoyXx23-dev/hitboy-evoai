@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.108. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.109. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -80,3 +80,7 @@ With Tesseract and its English language data already installed on PATH, run `/oc
 ### Closed depth-relief mesh
 
 `/depth-relief --solid "photo.png"` adds a flat base and connected side walls while preserving the model-inferred front and embedded photo. The default remains a single open surface. This is a closed front-photo relief with a flat back, not inferred reverse-side geometry or proof that the file meets a physical manufacturing spec.
+
+## Local Whisper model choice
+
+`/transcribe clip.wav` uses pinned English-only Tiny.en. To use the distinct multilingual Tiny checkpoint for English, run `/transcribe --model tiny --language en "clip.wav"`. Only English is exposed in this preview. Input remains local; first use may fetch public model files. The CLI does not automatically translate or claim support for untested language directions.

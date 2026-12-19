@@ -127,3 +127,7 @@ Added explicit local CPU `/caption-image`, distinct from label-only classificati
 ## v0.10.108
 
 Added `/depth-relief --solid` with backed, watertight modeled topology. Both selected depth models still generate only the front depth; the back is flat, not inferred.
+
+## v0.10.109
+
+Named two distinct pinned Whisper ONNX checkpoints: Tiny.en for the default English path and multilingual Tiny for verified English transcription. Spanish was not verified and is not exposed.

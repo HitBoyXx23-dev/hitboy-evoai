@@ -10,9 +10,48 @@ export function decodePcmWav(b){
  const out=new Float32Array(Math.floor(frames*16000/rate));const sample=i=>{let v=0;for(let c=0;c<channels;c++)v+=data.readInt16LE((i*channels+c)*2);return v/(channels*32768);};
  for(let i=0;i<out.length;i++){const x=i*rate/16000,a=Math.floor(x),f=x-a;out[i]=sample(a)*(1-f)+sample(Math.min(a+1,frames-1))*f;}return out;
 }
-export async function autoTranscribe(path,{signal,onProgress=console.log}={}){
- signal?.throwIfAborted();const file=resolve(path.trim().replace(/^"(.*)"$/,'$1'));const st=await stat(file);if(!st.isFile()||st.size>48*1024*1024)throw Error('WAV file too large or invalid');const audio=decodePcmWav(await readFile(file));
- const {pipeline,env}=await runtime();env.cacheDir=resolve('models','transformers');env.allowLocalModels=false;
- onProgress('Preparing Whisper tiny (automatic download)...');const model=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{device:'cpu',dtype:'q8',progress_callback:e=>{if(e.status==='initiate')onProgress('Downloading '+e.file);}});
- try{signal?.throwIfAborted();const result=await model(audio,{chunk_length_s:30,stride_length_s:5});signal?.throwIfAborted();if(typeof result.text!=='string')throw Error('Invalid transcription');return result.text;}finally{await model.dispose();}
+export const whisperProfiles=Object.freeze({
+ 'tiny-en':Object.freeze({repo:'Xenova/whisper-tiny.en',revision:'79fb389fc764e7c395bd330e9531d9d32ada7049'}),
+ tiny:Object.freeze({repo:'Xenova/whisper-tiny',revision:'5332fcc35e32a33b86612b9a57a89be7906102b1'})
+});
+export function parseWhisperRequest(line){
+ const usage='Use /transcribe [--model tiny-en|tiny] [--language en] <local WAV>';
+ let input=line.trim(),model='tiny-en',language='en';const selected=new Set();
+ while(input.startsWith('--')){
+  const option=/^--(model|language)\s+(\S+)\s+(.+)$/s.exec(input);
+  if(!option||selected.has(option[1]))throw Error(usage);
+  const [,flag,value,rest]=option;selected.add(flag);input=rest.trim();
+  if(flag==='model')model=value;else language=value;
+ }
+ if(!input||!Object.hasOwn(whisperProfiles,model))throw Error(usage);
+ if(language!=='en')throw Error('Only English transcription is verified in this preview');
+ return {input,model,language};
+}
+async function readWhisperWav(path){
+ if(!path.toLowerCase().endsWith('.wav'))throw Error('Transcription requires a local PCM WAV');
+ const st=await stat(path);
+ if(!st.isFile()||st.size>48*1024*1024)throw Error('WAV file too large or invalid');
+ return decodePcmWav(await readFile(path));
+}
+export async function autoTranscribe(line,{signal,onProgress=console.log}={},
+ {loadRuntime=runtime,readAudio=readWhisperWav}={}){
+ signal?.throwIfAborted();
+ const {input,model,language}=parseWhisperRequest(line),profile=whisperProfiles[model];
+ const name=input.replace(/^"(.*)"$/s,'$1');
+ if(/^[a-z][a-z0-9+.-]*:\/\//i.test(name))throw Error('Transcription requires a local PCM WAV, not a URL');
+ const audio=await readAudio(resolve(name));signal?.throwIfAborted();
+ const {pipeline,env}=await loadRuntime();env.cacheDir=resolve('models','transformers');env.allowLocalModels=false;
+ signal?.throwIfAborted();
+ onProgress('Preparing local Whisper '+model+' (first use may download public model files)...');
+ signal?.throwIfAborted();
+ const encoder=await pipeline('automatic-speech-recognition',profile.repo,{revision:profile.revision,device:'cpu',dtype:'q8',
+  progress_callback:e=>{if(e.status==='initiate')onProgress('Loading '+e.file);}
+ });
+ try{
+  signal?.throwIfAborted();
+  const options={chunk_length_s:30,stride_length_s:5,...(model==='tiny'?{language,task:'transcribe'}:{})};
+  const result=await encoder(audio,options);signal?.throwIfAborted();
+  if(typeof result?.text!=='string')throw Error('Invalid transcription');
+  return result.text;
+ }finally{await encoder.dispose();}
 }
