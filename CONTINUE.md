@@ -147,3 +147,8 @@ Added opt-in `/ask-image <local PNG or JPEG> <question>` via pinned local SmolVL
 ## v0.10.113
 
 Added opt-in `/draw-local` for the pinned SDXS GGUF with an explicit trusted CPU `sd-cli` installation. The command checks the weight size/SHA-256 before spawning, saves only a structurally validated 512² PNG, and never falls through to another modality. Keep the pinned CPU build revision, conversion revision and weight digest aligned.
+
+
+## v0.10.114
+
+Added opt-in CPU `/speak-local <English text>` through a separately configured Piper 1.9.2 executable and pinned LJ Speech medium voice/config. No voice uploads or OS fallback. SpeechT5 q8 and fp32 with synthetic conditioning did not meet the repeatable intelligibility gate and were not shipped.

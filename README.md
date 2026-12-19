@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.113. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.114. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -98,3 +98,10 @@ Use `/transcribe --model small-en "clip.wav"` to select the pinned Small.en mode
 `/draw-local a studio photograph of a red apple` generates one 512×512 PNG using SDXS-512-DreamShaper, not a procedural or text fallback. Set `EVOAI_SDXS_EXECUTABLE` and `EVOAI_SDXS_MODEL` to absolute paths. The executable must be your trusted **CPU build** of [stable-diffusion.cpp at the verified revision](https://github.com/leejet/stable-diffusion.cpp/tree/da36a8e152bca4e6fcf10a9c11af5445082b1067). The model is [the upstream-maintainer-documented community Q8_0 GGUF conversion](https://huggingface.co/concedo/sdxs-512-tinySDdistilled-GGUF/blob/3144d898d61492f8382ffcabec055733fc5b2a0e/sdxs-512-tinySDdistilled_Q8_0.gguf) (683 MB). Review the respective licenses and model terms before using or redistributing them. Nothing is fetched by this command: it verifies the model size and SHA-256, sends the prompt to the local executable, and validates the PNG. It does not authenticate your local executable. Do not configure an untrusted program.
 
 Linux x64 inference was checked against the checksum-verified [official CPU archive](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1266-da36a8e). For a separate local source build, use the GGML submodule pinned in that stable-diffusion.cpp commit and build only the `sd-cli` target with `-DCMAKE_BUILD_TYPE=Release -DSD_BUILD_EXAMPLES=ON -DSD_OPENSSL=OFF -DSD_WEBP=OFF -DSD_WEBM=OFF -DGGML_NATIVE=OFF`. The fixed preview uses 1 step, CFG 1, Euler, and seed 42. Other sizes, custom schedulers and Windows execution are not verified. Existing `/image` configuration is unchanged.
+
+
+## Local Piper speech
+
+`/speak-local The blue bicycle is standing next to the red door.` writes a 22.05 kHz mono PCM WAV. Configure `EVOAI_PIPER_EXECUTABLE` and `EVOAI_PIPER_MODEL` as absolute paths to your trusted [Piper 1.9.2 CPU installation](https://github.com/OHF-Voice/piper1-gpl/releases/tag/v1.9.2) and [pinned LJ Speech medium ONNX](https://huggingface.co/rhasspy/piper-voices/tree/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_US/ljspeech/medium). Keep the matching `.onnx.json` next to the model. EvoAI verifies both files before launch. No download, reference recording, embedding, OS speech fallback or cloud inference is used by this command. The program passes short English text via stdin and stores only the generated WAV in `outputs`. The existing `/speech` path is unchanged.
+
+The publisher lists the model repository as MIT and its model card identifies the training data as public-domain LJ Speech. The separately installed Piper runtime is GPL-3.0; nothing from it, no voice samples and no model weights are included in these ZIPs. Linux CPU was verified; Windows and other languages were not tested.

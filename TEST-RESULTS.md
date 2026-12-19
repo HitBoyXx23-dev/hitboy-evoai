@@ -113,3 +113,9 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - Exact interactive CLI on both editions generated actual 512×512 PNGs with the documented SDXS Q8_0 GGUF on Linux CPU: a red studio apple and blue breaking ocean waves. Outputs were visually checked, independently decoded and measured for RGB dominance. Outputs for the same prompt were byte-identical across editions; different prompts produced different image bytes.
 - Weight size and SHA-256 matched the pinned upstream LFS metadata. Inference used the official checksum-verified CPU release at commit da36a8e, not the independently attempted source build. Details and output hashes: `tools/sdxs-cpu-smoke-evidence.json`.
 - 44/44 tests passed per edition including standard CRC32 vector, corrupt PNG rejection and fail-closed output cleanup. Two prompts do not establish general quality, Windows support, or 21 working models per category. No generated outputs, weight or runtime bundled.
+
+## v0.10.114 local CPU speech
+
+- In both exact 0.10.114 CLIs, two English prompts produced distinct, decoded mono 22.05 kHz signed 16-bit PCM WAVs through trusted Piper 1.9.2 and the checksum-verified pinned LJ Speech medium voice and configuration. Independently transcribed on local CPU by pinned Whisper Tiny.en, all four WAVs matched their target words; punctuation and capitalization were not scored.
+- Read scope: the selected local executable, exact model and adjacent config, and WAV created in this app’s outputs directory. Launch scope: one no-shell Piper process, text via stdin, no audio playback, GPU, model fetch, or fallback.
+- 47/47 regression tests per edition. Evidence: `tools/piper-cpu-speech-smoke-evidence.json`. No model, generated audio, runtime or reference voice was bundled. Only two English fixtures were tested on Linux CPU. No Windows or 21-per-category release claim.

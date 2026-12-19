@@ -1,0 +1,86 @@
+{
+  "preview": "0.10.114",
+  "test": "exact CLI PCM synthesis and independent local Whisper intelligibility",
+  "newTtsCheckpointsVerified": 1,
+  "command": "/speak-local <short English line>",
+  "tts": {
+    "modelRepo": "rhasspy/piper-voices",
+    "revision": "c6f97394e50f7b497d4c739188a49a0f1b532767",
+    "id": "en_US-ljspeech-medium",
+    "runtime": "Piper 1.9.2",
+    "onnxruntime": "1.32.0",
+    "device": "CPU",
+    "node": "24.24.0",
+    "python": "3.12",
+    "platform": "Linux x64",
+    "assets": {
+      "en_US-ljspeech-medium.onnx": {
+        "sizeBytes": 63531379,
+        "sha256": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22"
+      },
+      "en_US-ljspeech-medium.onnx.json": {
+        "sizeBytes": 4972,
+        "sha256": "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860"
+      }
+    },
+    "modelConfigGitBlob": "73ecdec4f6ab17a437936652dfe3a925bb19e098"
+  },
+  "evaluator": {
+    "repo": "Xenova/whisper-tiny.en",
+    "revision": "79fb389fc764e7c395bd330e9531d9d32ada7049",
+    "runtime": "Transformers.js 3.7.2 q8 CPU",
+    "noExpectedTranscriptProvidedToEvaluator": true
+  },
+  "cases": [
+    {
+      "edition": "open",
+      "inputSyntheticText": "The blue bicycle is standing next to the red door.",
+      "sampleRate": 22050,
+      "channels": 1,
+      "pcmBits": 16,
+      "duration": 2.995374,
+      "rms": 0.1257315132620297,
+      "sha256": "4657162a20971ee09be7e5aef44090793dacfda2724eb4f219378dff4dc41513",
+      "transcription": " The blue bicycle is standing next to the red door."
+    },
+    {
+      "edition": "open",
+      "inputSyntheticText": "Please open the window before the train arrives.",
+      "sampleRate": 22050,
+      "channels": 1,
+      "pcmBits": 16,
+      "duration": 2.623855,
+      "rms": 0.1875393567194155,
+      "sha256": "a79e31d4627e4f269a47b8794570e9a9d2e88e0c004e0b39f1989cfe46e618d8",
+      "transcription": " Please open the window before the train arrives."
+    },
+    {
+      "edition": "private",
+      "inputSyntheticText": "The blue bicycle is standing next to the red door.",
+      "sampleRate": 22050,
+      "channels": 1,
+      "pcmBits": 16,
+      "duration": 2.983764,
+      "rms": 0.1204842219312215,
+      "sha256": "246985597d12826b0569828646523f5a49c93833a8bc1e8735be173d1b8059f2",
+      "transcription": " the blue bicycle is standing next to the red door."
+    },
+    {
+      "edition": "private",
+      "inputSyntheticText": "Please open the window before the train arrives.",
+      "sampleRate": 22050,
+      "channels": 1,
+      "pcmBits": 16,
+      "duration": 2.658685,
+      "rms": 0.1597149380729957,
+      "sha256": "ee8cd33425fba6a97cfed3d132c075a94c13362aec28b3b84b77f4e17ee71425",
+      "transcription": " Please open the window before the train arrives."
+    }
+  ],
+  "limitations": [
+    "Only two short English prompts per edition; not broad synthesis quality, voice cloning, or Windows validation",
+    "SpeechT5 synthetic conditioning was evaluated but did not pass repeatable intelligibility and was not included",
+    "One newly verified checkpoint; does not meet 21 models/category",
+    "No WAV, speaker vector, Piper executable, or model files bundled"
+  ]
+}
