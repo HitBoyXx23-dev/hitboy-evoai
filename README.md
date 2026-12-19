@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.120 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
+HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.121 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
 
 ## Run
 
@@ -53,3 +53,18 @@ Run `npm run media:doctor` to check configuration. A configured workflow determi
 ## License
 
 See [LICENSE.md](LICENSE.md). Third-party dependencies, runtimes and model weights have separate terms.
+
+## Optional CPU video
+
+`/video <prompt>` uses your configured ComfyUI or native video backend first. If neither is configured, install the optional Wan2.1 CPU preview below. It uses local files, does not download models or upload prompts, and never substitutes an animated still for a generated clip.
+
+Set these environment variables to absolute paths:
+
+- `EVOAI_WAN_EXECUTABLE`: the trusted stable-diffusion.cpp `sd-cli` CPU executable from [master-1266-da36a8e](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1266-da36a8e), with its native libraries.
+- `EVOAI_WAN_FFMPEG` and `EVOAI_WAN_FFPROBE`: trusted local FFmpeg and ffprobe executables.
+- `EVOAI_WAN_MODEL_DIR`: a directory with these exact files (keep the filenames):
+  - [Wan2.1-T2V-1.3B-Q4_K_M.gguf](https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF/blob/5a512b15fc35d1b67a074cfe55a591be9e9ef9b5/Wan2.1-T2V-1.3B-Q4_K_M.gguf)
+  - [umt5-xxl-encoder-Q3_K_M.gguf](https://huggingface.co/city96/umt5-xxl-encoder-gguf/blob/db97465c7a8802499269bbeba8e001281a206d35/umt5-xxl-encoder-Q3_K_M.gguf)
+  - [wan_2.1_vae.safetensors](https://huggingface.co/Comfy-Org/Wan-2.1/blob/8b96ba84321ae30862bd32cd3b527ffd4630fa42/split_files/vae/wan_2.1_vae.safetensors)
+
+The files total about 4.3 GB and are checked against pinned sizes and SHA-256 hashes. Restart EvoAI in CPU or auto mode and try `/video A person eating spaghetti at a restaurant table, lifting a fork in a fixed medium shot`. The preview writes a silent 384×256 AVI, 17 frames at 8 fps (about 2 seconds), under `outputs/`. Allow several minutes and at least 8 GiB of free RAM. Expect visual glitches; this is not a reliable way to reproduce a person's likeness. Linux CPU is the tested environment, not Windows. No model weights or runtimes are included.
