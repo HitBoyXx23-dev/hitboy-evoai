@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.114. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.115. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -105,3 +105,13 @@ Linux x64 inference was checked against the checksum-verified [official CPU arch
 `/speak-local The blue bicycle is standing next to the red door.` writes a 22.05 kHz mono PCM WAV. Configure `EVOAI_PIPER_EXECUTABLE` and `EVOAI_PIPER_MODEL` as absolute paths to your trusted [Piper 1.9.2 CPU installation](https://github.com/OHF-Voice/piper1-gpl/releases/tag/v1.9.2) and [pinned LJ Speech medium ONNX](https://huggingface.co/rhasspy/piper-voices/tree/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_US/ljspeech/medium). Keep the matching `.onnx.json` next to the model. EvoAI verifies both files before launch. No download, reference recording, embedding, OS speech fallback or cloud inference is used by this command. The program passes short English text via stdin and stores only the generated WAV in `outputs`. The existing `/speech` path is unchanged.
 
 The publisher lists the model repository as MIT and its model card identifies the training data as public-domain LJ Speech. The separately installed Piper runtime is GPL-3.0; nothing from it, no voice samples and no model weights are included in these ZIPs. Linux CPU was verified; Windows and other languages were not tested.
+
+## Optional local text-to-3D pilot
+
+`/shape-local A simple red apple with a short stem` uses the optional CPU Shap-E sidecar to produce an indexed GLB with generated geometry and vertex colors. It is not a depth relief, GIF, turntable of images, or flat texture substitute. Existing Node commands do not need Python; only this opt-in path requires an independently configured trusted Python sidecar environment. The rest of the app, including configured `/3d` backends, is unchanged.
+
+- Set `EVOAI_SHAPE_PYTHON` to the absolute path of a trusted Python 3.12 interpreter in a virtual environment. Configure CPU-only PyTorch `2.9.1+cpu`, Diffusers `0.35.2`, Transformers `4.57.1`, Accelerate `1.11.0`, safetensors `0.6.2`, scikit-image `0.25.2`, and trimesh `4.9.0`; the preview does not install them.
+- Set `EVOAI_SHAPE_MODEL_DIR` to the absolute local directory containing the exact [official OpenAI Shap-E revision](https://huggingface.co/openai/shap-e/tree/7bd337afdea1c17842e1c3cc45c4e268356dba40). Preserve the relative paths for the three `*.fp16.safetensors` files and the JSON/tokenizer files listed in `tools/shap-e-cpu.py`. Do not download the legacy `.bin` files for this command. The sidecar checks sizes and SHA-256s, runs offline, and takes the prompt over standard input.
+- The CPU preview uses eight inference steps, guidance 15, seed 42, and a 64³ signed field. It extracts the learned surface with scikit-image Marching Cubes, because the official renderer safetensors omit two **nonlearned** lookup buffers. The vertex colors are still predicted by Shap-E. Output is checked for real, nonplanar indexed triangles before it is exposed. Expect simple forms and allow several minutes and ample RAM, not production asset quality. No Windows execution or 21-model coverage is claimed.
+
+If Blender is already installed, its own headless interpreter can independently import a generated mesh and save three transparent PNG views: `blender -b -P tools/verify-shape-views.py -- <mesh.glb> <output-prefix>`. This verification helper renders imported vertex colors; it does not add or alter the mesh. A returned model is proof of local surface generation, not a guarantee that details, topology, or colors match every prompt.

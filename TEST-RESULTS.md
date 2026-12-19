@@ -119,3 +119,10 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - In both exact 0.10.114 CLIs, two English prompts produced distinct, decoded mono 22.05 kHz signed 16-bit PCM WAVs through trusted Piper 1.9.2 and the checksum-verified pinned LJ Speech medium voice and configuration. Independently transcribed on local CPU by pinned Whisper Tiny.en, all four WAVs matched their target words; punctuation and capitalization were not scored.
 - Read scope: the selected local executable, exact model and adjacent config, and WAV created in this app’s outputs directory. Launch scope: one no-shell Piper process, text via stdin, no audio playback, GPU, model fetch, or fallback.
 - 47/47 regression tests per edition. Evidence: `tools/piper-cpu-speech-smoke-evidence.json`. No model, generated audio, runtime or reference voice was bundled. Only two English fixtures were tested on Linux CPU. No Windows or 21-per-category release claim.
+
+
+## v0.10.115 CPU text-to-3D
+
+- Exact interactive CLIs generated actual GLBs from two separate text prompts with the pinned official OpenAI Shap-E checkpoint, CPU only. Vertex/index/buffer validation independently rejected coplanar or invalid meshes; generated meshes were nonplanar. Generated vertex and triangle counts, SHA-256 digests, and independent Blender three-view imports: `tools/shap-e-cpu-smoke-evidence.json`.
+- The version-pinned safetensors omit only two nonlearned mesh-lookup buffers; the program extracts real geometry from the learned signed-distance field using standard Marching Cubes instead. No pickle weight or procedural fallback.
+- 49/49 tests per edition. One checkpoint, two narrow Linux CPU smoke prompts and three views each. No claim of faithful prompt interpretation, polished topology, Windows verification, or release-level model count. Source archives contain no generated meshes, images, weights, or runtime binaries.

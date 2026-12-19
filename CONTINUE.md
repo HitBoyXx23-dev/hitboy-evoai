@@ -152,3 +152,7 @@ Added opt-in `/draw-local` for the pinned SDXS GGUF with an explicit trusted CPU
 ## v0.10.114
 
 Added opt-in CPU `/speak-local <English text>` through a separately configured Piper 1.9.2 executable and pinned LJ Speech medium voice/config. No voice uploads or OS fallback. SpeechT5 q8 and fp32 with synthetic conditioning did not meet the repeatable intelligibility gate and were not shipped.
+
+## v0.10.115
+
+Added the optional local CPU `/shape-local` path for the pinned official OpenAI Shap-E text model. The sidecar loads only safetensors, evaluates the learned signed-distance field, and replaces the omitted nonlearned mesh lookup tables with standard Marching Cubes. Node verifies the GLB includes real nonplanar indexed triangles. Keep sidecar opt-in; do not make Python or weights requirements for unrelated commands.

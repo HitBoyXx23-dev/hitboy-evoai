@@ -1,0 +1,124 @@
+{
+  "preview": "0.10.115",
+  "scope": "Two true CPU text-to-indexed-GLB smoke fixtures, one in each exact interactive edition",
+  "checkpoint": {
+    "repo": "openai/shap-e",
+    "revision": "7bd337afdea1c17842e1c3cc45c4e268356dba40",
+    "source": "Official OpenAI Hugging Face safetensors; all three weights matched published LFS lengths and SHA-256",
+    "inputFormat": "safetensors fp16, evaluated float32 on CPU",
+    "steps": 8,
+    "guidance": 15,
+    "seed": 42,
+    "fieldGrid": 64
+  },
+  "components": {
+    "torch": "2.9.1+cpu",
+    "diffusers": "0.35.2",
+    "transformers": "4.57.1",
+    "trimesh": "4.9.0",
+    "scikitImage": "0.25.2",
+    "os": "Linux x64",
+    "node": "24.24.0",
+    "pythonSidecar": "3.12",
+    "meshSource": "Learned text-conditioned implicit field, extracted at zero level with Marching Cubes; scikit-image replaces only the two omitted deterministic renderer lookup buffers. No missing or mismatched learned renderer fields were accepted.",
+    "blender": "4.3.2 CPU Cycles",
+    "stats": "GLB nonplanarity checked on actual vertex buffers, indexed triangle ranges checked, three oblique Blender renders imported actual vertex color attributes."
+  },
+  "cases": [
+    {
+      "edition": "open",
+      "prompt": "A simple bright red apple with a short green stem",
+      "glbSha256": "5e08acfb0d61abf17abda6440495de176f3db4ac57b8bb8f93557a38efaf035b",
+      "glbBytes": 1411708,
+      "nodeParsedMesh": {
+        "vertices": 35270,
+        "triangles": 70532,
+        "extents": [
+          1.6749577522277832,
+          1.7326806783676147,
+          1.8919661045074463
+        ],
+        "planeDistance": 0.9067621386669874
+      },
+      "independentBlenderImport": {
+        "vertices": 35270,
+        "faces": 70532,
+        "extents": [
+          1.6749577522277832,
+          1.8919661045074463,
+          1.7326806783676147
+        ]
+      },
+      "blenderViews": [
+        {
+          "angle": "front",
+          "sha256": "0cbfb824430aa30d0dc8a0f446ecc9166111a6285aed8b53dcead114f06aa903"
+        },
+        {
+          "angle": "back",
+          "sha256": "e3570dd13855c85f75de529398953849e0c65f2b4e8724eee5e08f9e6c8527b6"
+        },
+        {
+          "angle": "side",
+          "sha256": "371eb69b5fa51e68978a111a17799fbf2027e1bbe963fed8d14574adae72a8d4"
+        }
+      ],
+      "pairwiseSilhouetteDifferencePixels": [
+        3637,
+        2035,
+        2906
+      ],
+      "visualScope": "Rough red, rounded apple-like surface with visible depression and differently shaped views; no clear green stem."
+    },
+    {
+      "edition": "private",
+      "prompt": "A blue teapot with a long spout and a round handle",
+      "glbSha256": "7c94152c0149ca1019bc666d148c4622533c01a49ee3020fe28ac6459e0f9a56",
+      "glbBytes": 550280,
+      "nodeParsedMesh": {
+        "vertices": 13714,
+        "triangles": 27488,
+        "extents": [
+          1.9456372261047363,
+          1.2546950578689575,
+          1.0890117287635803
+        ],
+        "planeDistance": 0.7954858034333833
+      },
+      "independentBlenderImport": {
+        "vertices": 13714,
+        "faces": 27488,
+        "extents": [
+          1.9456372261047363,
+          1.0890116691589355,
+          1.2546950578689575
+        ]
+      },
+      "blenderViews": [
+        {
+          "angle": "front",
+          "sha256": "7edf89b419de878b2d04e4087e7f7119dd8b62e98785cde681503bb057f17dee"
+        },
+        {
+          "angle": "back",
+          "sha256": "5f4bc6a3850f4ac5896630594198eee3f3061c1a4a23e0e5b8a527894160841d"
+        },
+        {
+          "angle": "side",
+          "sha256": "e7f860e62c56cd493ff503a111e447547bc450c28c327cc182a0c322a2702196"
+        }
+      ],
+      "pairwiseSilhouetteDifferencePixels": [
+        9245,
+        8163,
+        5248
+      ],
+      "visualScope": "Blue rounded body with a narrow side projection. A clean loop handle or precise teapot form was not resolved."
+    }
+  ],
+  "limitations": [
+    "Smoke proof of a learned solid surface, not prompt accuracy, production topology or broad model quality",
+    "No model files, downloaded runtimes, GLBs or PNGs included",
+    "No Windows validation or 21-model/category certification; one genuine new text-to-geometry checkpoint tested"
+  ]
+}
