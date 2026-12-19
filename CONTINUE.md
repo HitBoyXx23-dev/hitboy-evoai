@@ -156,3 +156,7 @@ Added opt-in CPU `/speak-local <English text>` through a separately configured P
 ## v0.10.115
 
 Added the optional local CPU `/shape-local` path for the pinned official OpenAI Shap-E text model. The sidecar loads only safetensors, evaluates the learned signed-distance field, and replaces the omitted nonlearned mesh lookup tables with standard Marching Cubes. Node verifies the GLB includes real nonplanar indexed triangles. Keep sidecar opt-in; do not make Python or weights requirements for unrelated commands.
+
+## v0.10.116
+
+Added optional direct pixels-to-3D `/shape-image <local PNG/JPEG>` via the separately pinned image-conditioned Shap-E prior and CLIP vision encoder. No caption/text fallback or flat relief. Both model modes use the same strict indexed nonplanar GLB check, and the CPU sidecar receives only bounded still-image bytes for image mode.

@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.115. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.116. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -115,3 +115,9 @@ The publisher lists the model repository as MIT and its model card identifies th
 - The CPU preview uses eight inference steps, guidance 15, seed 42, and a 64³ signed field. It extracts the learned surface with scikit-image Marching Cubes, because the official renderer safetensors omit two **nonlearned** lookup buffers. The vertex colors are still predicted by Shap-E. Output is checked for real, nonplanar indexed triangles before it is exposed. Expect simple forms and allow several minutes and ample RAM, not production asset quality. No Windows execution or 21-model coverage is claimed.
 
 If Blender is already installed, its own headless interpreter can independently import a generated mesh and save three transparent PNG views: `blender -b -P tools/verify-shape-views.py -- <mesh.glb> <output-prefix>`. This verification helper renders imported vertex colors; it does not add or alter the mesh. A returned model is proof of local surface generation, not a guarantee that details, topology, or colors match every prompt.
+
+## Optional local image-to-3D pilot
+
+`/shape-image "photo.png"` directly conditions the separate [official image Shap-E checkpoint](https://huggingface.co/openai/shap-e-img2img/tree/0e0aba80f08d368aaf6af9cb93583707481cc29b) on the pixels of a still local PNG or JPEG (up to 12 MiB and 16 megapixels). It does not convert the picture to a caption, call a text model, upload the photo, or generate a depth relief. EXIF orientation is applied and transparency is composited on white. Use a centered single subject on a plain background. Results are approximate 3D predictions: unseen surfaces, edges and small details can be wrong.
+
+Reuse the **optional** CPU Python sidecar from `/shape-local`. Set `EVOAI_SHAPE_IMAGE_MODEL_DIR` to an absolute local model folder preserving the separate official vision, image processor, prior, renderer and scheduler paths in `IMAGE_FILES` in `tools/shap-e-cpu.py`. Only the three specified safetensors and pinned config files are read; do not use the legacy pickle files. Text Shap-E keeps its own `EVOAI_SHAPE_MODEL_DIR`. Ordinary Node commands do not require Python. The image pilot runs offline, float32 CPU, eight steps, guidance 3 and a 64³ geometry grid; it may take a few minutes. No Windows or 21-per-category verification is implied.

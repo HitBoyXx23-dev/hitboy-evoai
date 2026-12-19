@@ -126,3 +126,10 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - Exact interactive CLIs generated actual GLBs from two separate text prompts with the pinned official OpenAI Shap-E checkpoint, CPU only. Vertex/index/buffer validation independently rejected coplanar or invalid meshes; generated meshes were nonplanar. Generated vertex and triangle counts, SHA-256 digests, and independent Blender three-view imports: `tools/shap-e-cpu-smoke-evidence.json`.
 - The version-pinned safetensors omit only two nonlearned mesh-lookup buffers; the program extracts real geometry from the learned signed-distance field using standard Marching Cubes instead. No pickle weight or procedural fallback.
 - 49/49 tests per edition. One checkpoint, two narrow Linux CPU smoke prompts and three views each. No claim of faithful prompt interpretation, polished topology, Windows verification, or release-level model count. Source archives contain no generated meshes, images, weights, or runtime binaries.
+
+
+## v0.10.116 CPU image-to-3D
+
+- Each exact interactive edition independently generated a distinct indexed, nonplanar GLB from a different original synthetic PNG through the pinned official image-conditioned checkpoint. The model received pixels only, with no filename or text prompt; fixed seed, steps, shared renderer and decode settings.
+- Geometric bounds, binary index validation and generated vertex RGB statistics checked. Actual GLBs imported into Blender with matching counts and rendered from three angles, with differing silhouette masks. This establishes real image-conditioned model output, not exact-object reconstruction, unseen-surface fidelity, or production topology.
+- Published LFS hashes matched the vision, image prior and renderer weights. No downloads are made by the command. 51/51 tests per edition, with parity. Evidence: `tools/shap-e-image-cpu-smoke-evidence.json`. No runtime, weights, fixtures or generated meshes included. No Windows or v1.0 model-coverage claim.

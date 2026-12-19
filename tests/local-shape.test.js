@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {resolve} from 'node:path';
-import {generateLocalShape,inspectShapeMesh} from '../src-nodejs/local-shape.js';
+import {generateLocalShape,generateImageShape,inspectShapeMesh} from '../src-nodejs/local-shape.js';
 
 function testGlb({planar=false,badIndex=false}={}){
  const verts=[],indices=[];
@@ -49,4 +49,30 @@ test('optional local Shap-E spawns one explicit sidecar, sends text over stdin, 
  await assert.rejects(generateLocalShape('a small apple',{env,onProgress:()=>{}},adapters),/geometry failed/);
  assert.match(removed,/\.glb$/);
  await assert.rejects(generateLocalShape('hello',{env:{}}),/absolute paths/);
+});
+
+test('image-only Shap-E reads a quoted local path and sends untouched image bytes, not filename or text, to the distinct model profile',async()=>{
+ const py=resolve('trusted-python'),model=resolve('image-model'),body=Buffer.from('fixed test stand-in bytes');
+ const env={EVOAI_SHAPE_PYTHON:py,EVOAI_SHAPE_IMAGE_MODEL_DIR:model,EVOAI_SHAPE_MODEL_DIR:resolve('text-model')};
+ const handles={check:async x=>assert.equal(x,py),makeDir:async()=>{},
+  readImage:async p=>{assert.equal(p,resolve('photo with spaces.png'));return body;},
+  launch:(binary,args,opts)=>{
+   assert.equal(binary,py);assert.equal(opts.shell,false);
+   assert.deepEqual(args.slice(2,4),['--image',model]);assert.ok(!args.includes('photo with spaces.png'));
+   const child=new EventEmitter();child.stdout=new EventEmitter();child.stderr=new EventEmitter();child.stdin=new EventEmitter();
+   child.stdin.end=buffer=>{assert.equal(buffer,body);queueMicrotask(()=>child.emit('close',0,null));};
+   return child;
+  },inspect:async()=>({vertices:64,triangles:88,extents:[1,1,1]})};
+ const result=await generateImageShape('"photo with spaces.png"',{env,onProgress:()=>{}},handles);
+ assert.equal(result.vertices,64);assert.equal(result.triangles,88);
+});
+
+test('image-to-mesh refuses network paths, non-images, missing image profile, and read failures before attempting inference',async()=>{
+ const env={EVOAI_SHAPE_PYTHON:resolve('trusted-python'),EVOAI_SHAPE_IMAGE_MODEL_DIR:resolve('image-model')};
+ for(const input of ['https://example.com/photo.png','//server/photo.jpg','file:///some/image.png','draw a box','some.zip','"one.png" hue']){
+  await assert.rejects(generateImageShape(input,{env}),/local PNG\/JPEG/);
+ }
+ await assert.rejects(generateImageShape('a.png',{env:{...env,EVOAI_SHAPE_IMAGE_MODEL_DIR:''}}),/IMAGE_MODEL_DIR/);
+ const adapters={readImage:async()=>{throw Error('invalid PNG bytes');},launch:()=>assert.fail('cannot launch')};
+ await assert.rejects(generateImageShape('a.png',{env},adapters),/invalid PNG/);
 });

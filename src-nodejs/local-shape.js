@@ -1,3 +1,4 @@
+import {readOcrImage} from './local-ocr.js';
 import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {constants} from 'node:fs';
@@ -89,14 +90,26 @@ async function inspectFile(file){
  }finally{await h.close();}
 }
 
-export async function generateLocalShape(input,{signal,onProgress=console.log,env=process.env}={},{
- check=p=>access(p,constants.X_OK),makeDir=mkdir,launch=spawn,inspect=inspectFile,remove=rm,
-}={}){
+export function generateLocalShape(input, options, adapters){return runLocalShape(input,options,adapters,false);}
+export function generateImageShape(input, options, adapters){return runLocalShape(input,options,adapters,true);}
+
+async function runLocalShape(input,{signal,onProgress=console.log,env=process.env}={},{
+ check=p=>access(p,constants.X_OK),makeDir=mkdir,launch=spawn,inspect=inspectFile,remove=rm,readImage=readOcrImage,
+}={},useImage=false){
  signal?.throwIfAborted();
  const prompt=input.trim();
- if(!prompt||prompt.length>240||/[^\x20-\x7e]/u.test(prompt))throw Error('Provide a single text prompt of 1 to 240 printable ASCII characters');
- const {EVOAI_SHAPE_PYTHON:executable,EVOAI_SHAPE_MODEL_DIR:modelDir}=env;
- if(!executable||!modelDir||!isAbsolute(executable)||!isAbsolute(modelDir))throw Error('Set EVOAI_SHAPE_PYTHON and EVOAI_SHAPE_MODEL_DIR to absolute paths for the optional trusted Shap-E sidecar');
+ let name;
+ if(useImage){
+  const quoted=/^"([^"]+)"$/.exec(prompt);
+  name=quoted?.[1]??prompt;
+  if(!name||/["\x00-\x1f]/u.test(name)||/^[a-z][a-z0-9+.-]*:\/\//i.test(name)||/^[\\/]{2}/.test(name)||!/(?:\.png|\.jpe?g)$/i.test(name))throw Error('Provide one local PNG/JPEG path, not a URL or text prompt');
+ }else if(!prompt||prompt.length>240||/[^\x20-\x7e]/u.test(prompt))throw Error('Provide a single text prompt of 1 to 240 printable ASCII characters');
+ const {EVOAI_SHAPE_PYTHON:executable}=env;
+ const directoryKey=useImage?'EVOAI_SHAPE_IMAGE_MODEL_DIR':'EVOAI_SHAPE_MODEL_DIR';
+ const modelDir=env[directoryKey];
+ if(!executable||!modelDir||!isAbsolute(executable)||!isAbsolute(modelDir))throw Error('Set EVOAI_SHAPE_PYTHON and '+directoryKey+' to absolute paths for the optional trusted Shap-E sidecar');
+ const body=useImage?await readImage(resolve(name)):prompt+'\n';
+ signal?.throwIfAborted();
  await check(executable);
  signal?.throwIfAborted();
  await makeDir('outputs',{recursive:true});
@@ -104,14 +117,14 @@ export async function generateLocalShape(input,{signal,onProgress=console.log,en
  try{
   onProgress('Running local Shap-E CPU geometry (may take several minutes)...');
   await new Promise((ok,fail)=>{
-   const child=launch(executable,['-I',sidecar,modelDir,output],{cwd:dirname(executable),signal,timeout:900000,
+   const child=launch(executable,['-I',sidecar,...(useImage?['--image']:[]),modelDir,output],{cwd:dirname(executable),signal,timeout:900000,
      shell:false,windowsHide:true,stdio:['pipe','pipe','pipe']});
    let sidecarError='';
    child.stdout.on('data',b=>{if(String(b).includes('Shap-E prior generated latent'))onProgress('Decoding the generated 3D surface...');});
    child.stderr.on('data',b=>{sidecarError=(sidecarError+b).slice(-1024);});
    child.once('error',fail);
    child.once('close',(code,sig)=>code===0?ok():fail(Error('Shap-E sidecar failed ('+(code??sig??'unknown')+'): '+sidecarError.trim().split('\n').at(-1))));
-   child.stdin.once('error',fail);child.stdin.end(prompt+'\n');
+   child.stdin.once('error',fail);child.stdin.end(body);
   });
   signal?.throwIfAborted();
   const stats=await inspect(output);
