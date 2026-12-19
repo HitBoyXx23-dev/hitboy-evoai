@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.123 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
+HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.124 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
 
 ## Run
 
@@ -82,3 +82,13 @@ The files total about 4.3 GB and are checked against pinned sizes and SHA-256 ha
 3. Set `EVOAI_KOKORO_MODEL_DIR` to that absolute directory and restart EvoAI. The command verifies the model, metadata, and runtime-provided stock voice before generating speech.
 
 Linux CPU was tested on short English sentences. This profile does not take voice samples or imitate people. No model, voices, or runtime files are bundled with EvoAI.
+
+### Optional offline VITS LJSpeech
+
+`/speech --model vits-ljs The blue bicycle is standing next to the red door.` uses a separate, single-speaker VITS LJSpeech INT8 model on CPU. It does not download files, use a voice sample, or fall back to a cloud service or system voice. It writes 22.05 kHz mono 16-bit PCM WAV to `outputs/`. The unflagged speech, Kokoro, and Piper paths do not change.
+
+- Set `EVOAI_VITS_LJS_EXECUTABLE` to the absolute path of the trusted Sherpa-ONNX `sherpa-onnx-offline-tts` executable. The official [v2.0.4 Linux x64 shared CPU release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4) was tested; keep its accompanying libraries in place.
+- Set `EVOAI_VITS_LJS_MODEL_DIR` to the absolute path of a folder containing `vits-ljs.int8.onnx`, `lexicon.txt`, and `tokens.txt` from the [pinned model revision](https://huggingface.co/csukuangfj/vits-ljs/tree/7ac337c834f318e45a34037cb3371cc3929187ff). EvoAI checks all three assets before use. Do not download or load the legacy PyTorch pickle.
+- Restart EvoAI. Use one short line of English text. The trusted native program receives text via local process arguments, so it may be visible to local process inspection. Windows and broader speech quality were not verified.
+
+See the [maintainer's VITS LJSpeech instructions](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html) and the model card for provenance and terms. No runtime, weights, lexicon, or audio is bundled here.
