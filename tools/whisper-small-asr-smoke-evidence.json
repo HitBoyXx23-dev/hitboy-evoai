@@ -1,0 +1,52 @@
+{
+  "schema": "evoai.asr-smoke-evidence.v1",
+  "category": "transcribe",
+  "language": "en",
+  "verification": "actual interactive CPU application CLI",
+  "platform": "Linux x64",
+  "testedEditionCount": 2,
+  "distinctModelsLiveVerifiedInExactVersion": 1,
+  "version": "0.10.111",
+  "checkpoint": {
+    "repo": "Xenova/whisper-small.en",
+    "revision": "fa16a75f5d91e83ecb6a2ccb690f14d91ef00ca4",
+    "integrity": "matched-upstream-lfs-sha256",
+    "files": [
+      {
+        "file": "onnx/encoder_model_quantized.onnx",
+        "bytes": 92324819,
+        "sha256": "dd37efa07dad7619592ef849a40317dcfd182a2e632275a53a023f02f685cfa7"
+      },
+      {
+        "file": "onnx/decoder_model_merged_quantized.onnx",
+        "bytes": 156780181,
+        "sha256": "7cff5df61a1809654a5e62d89cbb99e8231b229f41412ab626a1d8fff77397ab"
+      }
+    ],
+    "dtype": "q8"
+  },
+  "fixtures": [
+    {
+      "kind": "synthetic_flite_pcm",
+      "sha256": "019af329737d870b1472850d7141b9ca2965ded9f073f6dc62fb2c1baf408164",
+      "expected": "The blue bicycle is standing next to the red door.",
+      "observedBothEditions": "The blue bicycle is standing next to the red door."
+    },
+    {
+      "kind": "synthetic_flite_pcm",
+      "sha256": "b32503cdeae40abc3857d05c5c037e4abd1ce77c10d2958f10abd3b1184eee22",
+      "expected": "Please open the window before the train arrives.",
+      "observedBothEditions": "Please open the window before the train arrives."
+    }
+  ],
+  "priorPreviewEvidence": {
+    "filename": "whisper-asr-smoke-evidence.json",
+    "distinctHistoricalCheckpoints": 3,
+    "rerunForExactCurrentVersion": false
+  },
+  "limitations": [
+    "Synthetic English only.",
+    "Prior preview results are not current-version retests.",
+    "Not a release quality or model coverage certification."
+  ]
+}

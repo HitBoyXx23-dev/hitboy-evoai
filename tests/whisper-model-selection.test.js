@@ -14,10 +14,12 @@ test('Whisper selects distinct fixed models and routes explicit language only fo
  assert.equal(await autoTranscribe('fixture.wav',{onProgress:()=>{}},deps),'fixture');
  assert.equal(await autoTranscribe('--language en --model tiny "a b.wav"',{onProgress:()=>{}},deps),'fixture');
  assert.equal(await autoTranscribe('--model base-en fixture.wav',{onProgress:()=>{}},deps),'fixture');
+ assert.equal(await autoTranscribe('--model small-en fixture.wav',{onProgress:()=>{}},deps),'fixture');
  assert.deepEqual(used,[
   [whisperProfiles['tiny-en'].repo,whisperProfiles['tiny-en'].revision,{chunk_length_s:30,stride_length_s:5}],
   [whisperProfiles.tiny.repo,whisperProfiles.tiny.revision,{chunk_length_s:30,stride_length_s:5,language:'en',task:'transcribe'}],
-  [whisperProfiles['base-en'].repo,whisperProfiles['base-en'].revision,{chunk_length_s:30,stride_length_s:5}]
+  [whisperProfiles['base-en'].repo,whisperProfiles['base-en'].revision,{chunk_length_s:30,stride_length_s:5}],
+  [whisperProfiles['small-en'].repo,whisperProfiles['small-en'].revision,{chunk_length_s:30,stride_length_s:5}]
  ]);
  assert.throws(()=>parseWhisperRequest('--language es sample.wav'),/Only English/);
  assert.throws(()=>parseWhisperRequest('--model __proto__ sample.wav'),/Use/);

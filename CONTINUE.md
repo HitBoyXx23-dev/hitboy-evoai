@@ -135,3 +135,7 @@ Named two distinct pinned Whisper ONNX checkpoints: Tiny.en for the default Engl
 ## v0.10.110
 
 Added distinct Whisper Base.en q8 for English with the cache integrity verifier. Keep exact revision and upstream LFS digests together; do not infer Spanish support.
+
+## v0.10.111
+
+Added a fourth distinct upstream English ASR checkpoint, Whisper Small.en, pinned as `small-en`. Keep both Small.en ONNX hashes linked to the exact revision; no other language is enabled.
