@@ -7,7 +7,7 @@ import {dirname,isAbsolute,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateGlb} from './glb.js';
 
-const sidecar=fileURLToPath(new URL('../tools/shap-e-cpu.py',import.meta.url));
+const sidecar=fileURLToPath(new URL('./shap-e-cpu.py',import.meta.url));
 const maxBytes=48*1024*1024;
 const magnitude=Math.hypot;
 const sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]];
