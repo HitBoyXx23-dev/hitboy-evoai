@@ -164,3 +164,7 @@ Added optional direct pixels-to-3D `/shape-image <local PNG/JPEG>` via the separ
 ## v0.10.117
 
 Added the pinned official Distil-Whisper small.en and medium.en q8 CPU profiles. Preserve the model revision and published ONNX hashes; these are two actual distilled checkpoints, not aliases for the previously verified full Whisper variants. Distil-small.en requires clearing its inherited task/language flags per call because its published export otherwise looks multilingual to the runtime despite the English-only metadata.
+
+## v0.10.118
+
+Added explicit optional `/draw-local --model sdxs-09 <prompt>`, through the same trusted CPU stable-diffusion.cpp baseline and a separately verified maintainer-documented safetensors conversion of SDXS-512-0.9. Keep a distinct model path, size and SHA-256; no substitutions, weights/runtime bundling, or default DreamShaper change.

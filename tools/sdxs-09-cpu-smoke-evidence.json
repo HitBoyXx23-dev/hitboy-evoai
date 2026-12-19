@@ -1,0 +1,96 @@
+{
+  "preview": "0.10.118",
+  "scope": "actual Linux CPU CLI inference at same fixed 42 seed with two distinct prompts in both editions",
+  "runtime": {
+    "name": "stable-diffusion.cpp",
+    "revision": "da36a8e152bca4e6fcf10a9c11af5445082b1067",
+    "provenance": "Official checksum-verified CPU archive, not a local source build",
+    "archiveSha256": "0e3b4078ea75fc76d6cfb315d96a1501c806b3a85601488d9a1207a1afacbcb1",
+    "binarySha256": "3c439399201c945a78690fec8e36f65f15daeaeb1bf5e3b6e61599a90c249d70"
+  },
+  "checkpoint": {
+    "trainedFamily": "IDKiro/sdxs-512-0.9",
+    "authorReferenceRevision": "ac2953cd81085e34e979ce51795a017e7238a4e3",
+    "testedConversion": "akleine/sdxs-09",
+    "conversionRevision": "baed838f4d9dadf5ac369570d45ddc72c1cb1ad4",
+    "file": "sdxs09.safetensors",
+    "sizeBytes": 1342124230,
+    "publishedLfsSha256": "2618f142ad9f3884785884216d41fdcc033fde529f30a180f50ea6a05de6a89c",
+    "classification": "distinct training lineage from SDXS DreamShaper; one new checkpoint, operational proof is the maintainer-documented conversion only"
+  },
+  "command": "/draw-local --model sdxs-09 <prompt>",
+  "steps": 1,
+  "cfg": 1,
+  "sampler": "euler",
+  "seed": 42,
+  "cases": [
+    {
+      "edition": "open",
+      "prompt": "A centered studio product photograph of a single ripe bright red apple with a short brown stem, isolated against a clean plain white background",
+      "outputSha256": "3a3654756331defedb0021a6516455179b3f09dd714bb40c01f883e5235b6a08",
+      "pngBytes": 462947,
+      "dimensions": [
+        512,
+        512
+      ],
+      "independentRgbFraction": {
+        "redDominance": 0.29214,
+        "blueDominance": 0.00023
+      },
+      "visualContent": "Single bright red apple with a visible stem and pale background.",
+      "historicalDreamShaperSamePromptSeedSha256": "64122072136fa8dd8ea18b952baf9f6c4814d839604d78d500fd42f7cfac790c"
+    },
+    {
+      "edition": "open",
+      "prompt": "A wide-angle landscape photograph of vivid deep blue ocean waves on a sunny day beneath a clear blue sky, open ocean and horizon",
+      "outputSha256": "403faf34aa36ac052605158eb5dfdce4dff6e5464401b63b614454cee475c055",
+      "pngBytes": 673688,
+      "dimensions": [
+        512,
+        512
+      ],
+      "independentRgbFraction": {
+        "redDominance": 0.0,
+        "blueDominance": 0.61666
+      },
+      "visualContent": "Sunlit blue and turquoise ocean waves and foam; no distinct sky or horizon rendered.",
+      "historicalDreamShaperSamePromptSeedSha256": "baa310ca3eba5f778f88dc2ddebd304697c62866444c17ab580f2d66c97cb7b6"
+    },
+    {
+      "edition": "private",
+      "prompt": "A centered studio product photograph of a single ripe bright red apple with a short brown stem, isolated against a clean plain white background",
+      "outputSha256": "3a3654756331defedb0021a6516455179b3f09dd714bb40c01f883e5235b6a08",
+      "pngBytes": 462947,
+      "dimensions": [
+        512,
+        512
+      ],
+      "independentRgbFraction": {
+        "redDominance": 0.29214,
+        "blueDominance": 0.00023
+      },
+      "visualContent": "Single bright red apple with a visible stem and pale background.",
+      "historicalDreamShaperSamePromptSeedSha256": "64122072136fa8dd8ea18b952baf9f6c4814d839604d78d500fd42f7cfac790c"
+    },
+    {
+      "edition": "private",
+      "prompt": "A wide-angle landscape photograph of vivid deep blue ocean waves on a sunny day beneath a clear blue sky, open ocean and horizon",
+      "outputSha256": "403faf34aa36ac052605158eb5dfdce4dff6e5464401b63b614454cee475c055",
+      "pngBytes": 673688,
+      "dimensions": [
+        512,
+        512
+      ],
+      "independentRgbFraction": {
+        "redDominance": 0.0,
+        "blueDominance": 0.61666
+      },
+      "visualContent": "Sunlit blue and turquoise ocean waves and foam; no distinct sky or horizon rendered.",
+      "historicalDreamShaperSamePromptSeedSha256": "baa310ca3eba5f778f88dc2ddebd304697c62866444c17ab580f2d66c97cb7b6"
+    }
+  ],
+  "limits": [
+    "Two synthetic prompts, not a reputational benchmark. No Windows or v1.0 model counts.",
+    "No weights, runtime or generated PNGs shipped."
+  ]
+}

@@ -49,3 +49,24 @@ test('SDXS command uses pinned CPU settings and file checks, removes failed outp
  await assert.rejects(generateSdxs('apple',{env:{}}),/absolute paths/);
  await assert.rejects(generateSdxs('apple\nbanana',{env}),/single-line/);
 });
+
+test('SDXS-0.9 is explicit, pinned independently, and cannot use the default DreamShaper file',async()=>{
+ const {parseSdxsRequest,sdxs09Profile,sdxsProfile}=await import('../src-nodejs/local-sdxs.js');
+ assert.equal(parseSdxsRequest('a red apple').profile,sdxsProfile);
+ assert.equal(parseSdxsRequest('--model dreamshaper a red apple').profile,sdxsProfile);
+ const selected=parseSdxsRequest('--model sdxs-09 a blue wave');
+ assert.equal(selected.prompt,'a blue wave');assert.equal(selected.profile,sdxs09Profile);
+ assert.equal(selected.modelVariable,'EVOAI_SDXS09_MODEL');
+ assert.equal(sdxs09Profile.revision,'baed838f4d9dadf5ac369570d45ddc72c1cb1ad4');
+ assert.equal(sdxs09Profile.authorReferenceRevision,'ac2953cd81085e34e979ce51795a017e7238a4e3');
+ assert.notEqual(sdxs09Profile.sha256,sdxsProfile.sha256);
+ assert.throws(()=>parseSdxsRequest('--model unknown a red apple'),/Use/);
+ const executable=resolve('sd-cli'),wrong=resolve('default.gguf'),right=resolve('sdxs09.safetensors');
+ const env={EVOAI_SDXS_EXECUTABLE:executable,EVOAI_SDXS_MODEL:wrong};
+ await assert.rejects(generateSdxs('--model sdxs-09 a blue wave',{env}),/EVOAI_SDXS09_MODEL/);
+ await assert.rejects(generateSdxs('--model sdxs-09 a blue wave',{env:{...env,EVOAI_SDXS09_MODEL:right},onProgress:()=>{}},{
+  checkExecutable:async path=>assert.equal(path,executable),
+  verifyWeight:async(path,_signal,profile)=>{assert.equal(path,right);assert.equal(profile,sdxs09Profile);throw Error('wrong bytes');},
+  makeNative:()=>assert.fail('a failed weight check cannot start inference'),
+ }),/wrong bytes/);
+});

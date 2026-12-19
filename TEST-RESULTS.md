@@ -140,3 +140,10 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - Both exact interactive CLIs transcribed two known English PCM WAV fixtures on local CPU using both pinned official Distil-Whisper q8 checkpoints. All eight final trials recovered every anchor word and achieved 0% word error rate with case and punctuation ignored (gate: at most 20% for each). Model file sizes and SHA-256 digests matched published LFS metadata; fetch was disabled during inference.
 - Distil-small.en initially failed the second phrase in the separate kal synthetic-voice diagnostic (25% word error rate, missing anchor). Rerunning the same words with awb passed; the earlier failure is retained in the evidence as a voice-sensitivity limit, not counted as a pass. See `tools/distil-whisper-cpu-smoke-evidence.json`.
 - 52/52 regression tests per edition. This is narrow English synthetic input on Linux x64, not a benchmark or a Windows or 21-model-per-category claim. No model assets or audio fixtures bundled.
+
+
+## v0.10.118 SDXS-0.9 CPU image generation
+
+- Four actual interactive CLI runs: each edition generated 512×512 PNGs of a red apple and blue ocean waves with the separately trained SDXS-512-0.9 via the pinned maintainer-documented safetensors conversion. The conversion matched its published LFS SHA-256 and the native CPU archive matched its published release digest.
+- Images were independently decoded, visually inspected, and checked for red-versus-blue dominance. Each new image differs from the historical DreamShaper output for the same prompt and seed; two prompts are not a benchmark. Evidence: `tools/sdxs-09-cpu-smoke-evidence.json`.
+- 53/53 regression tests per edition. No Windows verification, no model counts or v1.0 claims, no model/PNG/runtime bundled. The existing DreamShaper default and its separate model path remain unchanged.

@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.117. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.118. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -127,3 +127,9 @@ Reuse the **optional** CPU Python sidecar from `/shape-local`. Set `EVOAI_SHAPE_
 `/transcribe --model distil-small-en "sample.wav"` and `/transcribe --model distil-medium-en "sample.wav"` select two distinct pinned official Distil-Whisper English checkpoints, using their q8 ONNX exports on CPU. The existing Tiny.en default and Tiny, Base.en and Small.en choices are unchanged. First use may download public files (about 172 MB of ONNX weights for Distil-small.en or 402 MB for Distil-medium.en); the local WAV is not uploaded. The supported input remains a local PCM WAV and neither translated output nor non-English transcription is claimed.
 
 Check the exact downloaded model files with `node tools/verify-distil-whisper-integrity.mjs distil-small-en` or `node tools/verify-distil-whisper-integrity.mjs distil-medium-en`. The small.en export needs compatibility overrides for its legacy task/language metadata; only in-memory per-call options are adjusted, never the official files. Synthesized-voice smoke tests are limited checks, not a quality benchmark.
+
+### SDXS-512-0.9 (optional)
+
+`/draw-local --model sdxs-09 a red apple on a white background` selects the separate SDXS-512-0.9 checkpoint. It uses the same trusted local CPU `EVOAI_SDXS_EXECUTABLE` as DreamShaper, with `EVOAI_SDXS09_MODEL` pointing to the absolute path of the [pinned maintainer-documented safetensors conversion](https://huggingface.co/akleine/sdxs-09/blob/baed838f4d9dadf5ac369570d45ddc72c1cb1ad4/sdxs09.safetensors) (~1.34 GB; OpenRAIL++ terms). The converter credits [IDKiro's separate 0.9 model](https://huggingface.co/IDKiro/sdxs-512-0.9/tree/ac2953cd81085e34e979ce51795a017e7238a4e3). The tested artifact is the conversion, not the author's separate multi-file bundle.
+
+The command checks the selected file's exact size and SHA-256, uses local CPU inference with one step, CFG 1, and 512×512 output, and validates the PNG. It does not download assets or install Python. An unflagged `/draw-local` still uses DreamShaper and its own model path. This preview does not test other platforms or establish general image quality.
