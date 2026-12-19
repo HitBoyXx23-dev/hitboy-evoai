@@ -3,12 +3,13 @@ import {runtime} from './auto-music.js';
 
 export const translationProfiles=Object.freeze({
  'en-es':Object.freeze({repo:'Xenova/opus-mt-en-es',revision:'4b002a4c7edd54a7ced58877258b87f7efd3f892'}),
+ 'en-fr':Object.freeze({repo:'Xenova/opus-mt-en-fr',revision:'28726206f80896b90035bd99cccd5cc1e151f916'}),
  'es-en':Object.freeze({repo:'Xenova/opus-mt-es-en',revision:'eadfd7c658a9d8929ac3b8e996b68a68e2c7d480'}),
 });
 
 export function parseTranslationRequest(line){
  const match=/^(\S+)\s+(.+)$/s.exec(line.trim());
- if(!match||!Object.hasOwn(translationProfiles,match[1]))throw Error('Use /translate en-es|es-en <short text>');
+ if(!match||!Object.hasOwn(translationProfiles,match[1]))throw Error('Use /translate en-es|es-en|en-fr <short text>');
  const text=match[2].trim();
  if(!text||text.length>512)throw Error('Translation needs 1–512 characters');
  return {direction:match[1],text};

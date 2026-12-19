@@ -77,3 +77,7 @@ Both exact Linux CLI builds passed three local CPU ranking smoke cases: default 
 ## v0.10.105 local CPU translation
 
 Both exact Linux CLIs passed pinned OPUS-MT q8 translation: [English→Spanish](https://huggingface.co/Xenova/opus-mt-en-es/commit/4b002a4c7edd54a7ced58877258b87f7efd3f892) “The train leaves at eight.” → “El tren sale a las ocho.”; [Spanish→English](https://huggingface.co/Xenova/opus-mt-es-en/commit/eadfd7c658a9d8929ac3b8e996b68a68e2c7d480) “Necesito un vaso de agua.” → “I need a glass of water.” No synthetic text left the inference process. Transformers.js emitted a Marian fast-tokenizer compatibility warning; these short smoke cases do not prove broad quality or additional language coverage. 35/35 tests each and parity across 142 files. No weights/dependencies included or release promoted.
+
+## v0.10.106 live CPU English to French
+
+Both exact Linux CLIs ran `/translate en-fr The train leaves at eight.` on the pinned [OPUS-MT English–French model](https://huggingface.co/Xenova/opus-mt-en-fr/commit/28726206f80896b90035bd99cccd5cc1e151f916) in q8 and returned “Le train part à huit heures.” Existing English↔Spanish routes were preserved and covered by selection regression, not live-retested for this build. 35/35 tests each, parity across 142 files. The Marian fast-tokenizer compatibility warning remains; one fixture is not broader translation quality validation. No weights, dependencies, or user text included.

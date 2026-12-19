@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.105. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.106. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -69,6 +69,6 @@ With Tesseract and its English language data already installed on PATH, run `/oc
 
 `/similarity ["A cat sleeps on a couch.","A kitten naps on a sofa.","How do I change a tire?"]` ranks one to seven candidates using local CPU MiniLM sentence embeddings and cosine similarity. Use `/similarity --model multilingual ["The train leaves this morning.","El tren sale esta mañana."]` for the distinct multilingual model. Both model revisions are fixed. Each input is limited to 512 characters and model token limits apply. Scores range from -1 to 1, not probabilities or proof that the statements mean the same thing. First use may fetch public model files; input text is not uploaded.
 
-## Local English–Spanish translation
+## Local translation
 
-`/translate en-es The train leaves at eight.` and `/translate es-en Necesito un vaso de agua.` translate short text up to 512 characters with two fixed OPUS-MT models on CPU. The first use of either direction may download its public model files. Text generation happens locally, and input is not sent to a provider. This is a two-direction preview, not broad language or translation quality certification.
+`/translate en-es The train leaves at eight.` and `/translate es-en Necesito un vaso de agua.` translate short text up to 512 characters with fixed OPUS-MT models on CPU. The first use of each direction may download its public model files. Text generation happens locally, and input is not sent to a provider. Use `/translate en-fr The train leaves at eight.` for English to French. This is a three-direction preview, not broad language or translation quality certification.

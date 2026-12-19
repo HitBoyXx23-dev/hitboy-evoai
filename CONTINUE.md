@@ -115,3 +115,7 @@ Added pinned multilingual MiniLM-L12-v2 via `/similarity --model multilingual`, 
 ## v0.10.105
 
 Added `/translate en-es|es-en <short text>` in both editions, backed by separate pinned public OPUS-MT CPU models. Do not count these two directions as generally verified language coverage beyond the recorded smoke evidence.
+
+## v0.10.106
+
+Added one pinned CPU OPUS-MT English→French direction; previous English↔Spanish routes remain. This is not general translation coverage.
