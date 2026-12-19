@@ -1,6 +1,6 @@
 {
   "name": "hitboy-evoai",
-  "version": "0.10.121",
+  "version": "0.10.122",
   "type": "module",
   "engines": {
     "node": ">=22"

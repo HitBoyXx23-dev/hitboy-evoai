@@ -7,6 +7,19 @@ export const vqaProfile=Object.freeze({
  revision:'d039ab0d4b9311b617e8ffec1d06c8464364aeb3',
 });
 
+export const vqa2Profile=Object.freeze({
+ repo:'HuggingFaceTB/SmolVLM2-256M-Video-Instruct',
+ revision:'95f00dd555fa20204e1b1839ad20e4f4da919e12',
+});
+
+export function parseVqaModel(input){
+ const line=input.trim();
+ if(!line.startsWith('--'))return {profile:vqaProfile,body:line};
+ const match=/^--model\s+(smolvlm|smolvlm2)\s+(.+)$/s.exec(line);
+ if(!match)throw Error('Usage: /ask-image [--model smolvlm|smolvlm2] <local PNG or JPEG> <question>');
+ return {profile:match[1]==='smolvlm2'?vqa2Profile:vqaProfile,body:match[2]};
+}
+
 export function parseVqaRequest(input){
  const pattern=/^("([^"\r\n]+)"|([^\s"]+))\s+(.+)$/s;
  const match=pattern.exec(input.trim());
@@ -21,7 +34,8 @@ export async function askLocalImage(input,{signal,onProgress=console.log}={},{
  readImage=readOcrImage,loadRuntime=runtime,
 }={}){
  signal?.throwIfAborted();
- const {name,question}=parseVqaRequest(input);
+ const {profile,body}=parseVqaModel(input);
+ const {name,question}=parseVqaRequest(body);
  const bytes=await readImage(resolve(name));
  signal?.throwIfAborted();
  const {AutoProcessor,AutoModelForImageTextToText,RawImage,env}=await loadRuntime();
@@ -29,10 +43,10 @@ export async function askLocalImage(input,{signal,onProgress=console.log}={},{
  const image=await RawImage.fromBlob(new Blob([bytes]));
  signal?.throwIfAborted();
  onProgress('Preparing local CPU visual question answering (first use may download public model files)...');
- const opts={revision:vqaProfile.revision, progress_callback:e=>{if(e.status==='initiate')onProgress('Loading '+e.file);}};
- const processor=await AutoProcessor.from_pretrained(vqaProfile.repo,opts);
+ const opts={revision:profile.revision, progress_callback:e=>{if(e.status==='initiate')onProgress('Loading '+e.file);}};
+ const processor=await AutoProcessor.from_pretrained(profile.repo,opts);
  signal?.throwIfAborted();
- const model=await AutoModelForImageTextToText.from_pretrained(vqaProfile.repo,{...opts,device:'cpu',dtype:'q8',session_options:{intraOpNumThreads:2,interOpNumThreads:1}});
+ const model=await AutoModelForImageTextToText.from_pretrained(profile.repo,{...opts,device:'cpu',dtype:'q8',session_options:{intraOpNumThreads:2,interOpNumThreads:1}});
  try{
   signal?.throwIfAborted();
   const prompt=processor.apply_chat_template([{role:'user',content:[{type:'image'},{type:'text',text:question}]}],{add_generation_prompt:true});

@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.121 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
+HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.122 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
 
 ## Run
 
@@ -68,3 +68,7 @@ Set these environment variables to absolute paths:
   - [wan_2.1_vae.safetensors](https://huggingface.co/Comfy-Org/Wan-2.1/blob/8b96ba84321ae30862bd32cd3b527ffd4630fa42/split_files/vae/wan_2.1_vae.safetensors)
 
 The files total about 4.3 GB and are checked against pinned sizes and SHA-256 hashes. Restart EvoAI in CPU or auto mode and try `/video A person eating spaghetti at a restaurant table, lifting a fork in a fixed medium shot`. The preview writes a silent 384×256 AVI, 17 frames at 8 fps (about 2 seconds), under `outputs/`. Allow several minutes and at least 8 GiB of free RAM. Expect visual glitches; this is not a reliable way to reproduce a person's likeness. Linux CPU is the tested environment, not Windows. No model weights or runtimes are included.
+
+### Optional SmolVLM2 image questions
+
+`/ask-image --model smolvlm2 "photo.png" What color is the object?` selects the pinned [SmolVLM2-256M-Video-Instruct checkpoint](https://huggingface.co/HuggingFaceTB/SmolVLM2-256M-Video-Instruct/tree/95f00dd555fa20204e1b1839ad20e4f4da919e12) on CPU. EvoAI uses **one still local image** with this profile; the upstream checkpoint name does not mean EvoAI reads video or generates it here. First use may download approximately 260 MB of q8 model files. The question and image stay local. With no model flag, `/ask-image` keeps the original SmolVLM profile. Name the object and ask a specific question; a small model can misidentify details or shapes.
