@@ -1,3 +1,4 @@
+import {pinnedTextReadiness,smolLm2Profile,verifySmolLm2} from './pinned-smollm2.js';
 import {speakMatchaLjs} from './local-matcha-ljs.js';
 import {speakVitsLjs} from './local-vits-ljs.js';
 import {pinnedKokoroSpeech} from './local-kokoro.js';
@@ -39,25 +40,33 @@ import {runtimePool} from './runtime-pool.js';
 import {conversation} from './conversation.js';
 const cfg=config();
 const baseModels=selectedModels(JSON.parse(await readFile(new URL('./models.json',import.meta.url))));
-const models=[...baseModels,...await localModels(),...await discoverModels()];
+const registrations=await localModels();
+if(registrations.some(m=>m.id===smolLm2Profile.id))throw Error('The local-smollm2-360m ID is reserved for the pinned profile; set EVOAI_SMOLLM2_GGUF instead.');
+const models=[...baseModels,smolLm2Profile,...registrations,...await discoverModels()];
+let smolLm2Generated=false;
+const smolReadiness=()=>pinnedTextReadiness({verified:language.prepared().includes(smolLm2Profile.id),generated:smolLm2Generated});
 let llamaBackend='not loaded';
 const getLanguageAPI=languageDependency();
-const language=lazyLanguage({models,find:findLocal,onPrepare:m=>console.log('Preparing language weights: '+m.id),download:async m=>{const {resolveModelFile}=await getLanguageAPI();await mkdir('models',{recursive:true});return resolveModelFile(m.uri,'models');},createRuntime:async()=>{const api=await getLanguageAPI();const llama=await api.getLlama({logLevel:'error',...(cfg.device==='cpu'?{gpu:false}:{})});llamaBackend=llama.gpu;return {llama,LlamaChatSession:api.LlamaChatSession};}});
+const language=lazyLanguage({models,find:m=>m===smolLm2Profile?verifySmolLm2():findLocal(m),onPrepare:m=>console.log('Preparing language weights: '+m.id),download:async m=>{if(m===smolLm2Profile)throw Error('Pinned SmolLM2 cannot be downloaded automatically.');const {resolveModelFile}=await getLanguageAPI();await mkdir('models',{recursive:true});return resolveModelFile(m.uri,'models');},createRuntime:async()=>{const api=await getLanguageAPI();const llama=await api.getLlama({logLevel:'error',...(cfg.device==='cpu'?{gpu:false}:{})});llamaBackend=llama.gpu;return {llama,LlamaChatSession:api.LlamaChatSession,ChatMLChatWrapper:api.ChatMLChatWrapper};}});
 const rl=createInterface({input:process.stdin,output:process.stdout});
 let controller,thinking=false;
 const pool=runtimePool(async id=>{const path=await language.pathFor(id);const {llama}=await language.getRuntime();return loadWithFallback(llama,path,cfg,memoryPlan(),()=>{});});
 async function run(model,prompt,options){
  if(options.signal?.aborted)throw Error('Cancelled');
  const result=await pool.acquire(model.id);
- const {LlamaChatSession}=await language.getRuntime();
+ const {LlamaChatSession,ChatMLChatWrapper}=await language.getRuntime();
  options.signal?.throwIfAborted();
  try{
   const sequence=result.context.getSequence();
   try{
-   const session=new LlamaChatSession({contextSequence:sequence,systemPrompt:SYSTEM_PROMPT});
+   const pinned=model===smolLm2Profile;
+   const systemPrompt=pinned?'You are a helpful assistant. Answer directly and concisely.':SYSTEM_PROMPT;
+   const session=new LlamaChatSession({contextSequence:sequence,systemPrompt,...(pinned?{chatWrapper:new ChatMLChatWrapper()}: {})});
    try{const input=model.id.startsWith('core-')&&!thinking?prompt+'\n/no_think':prompt;
-    const budget=fitPrompt(input,SYSTEM_PROMPT,result.contextSize,options.maxTokens??512,text=>result.loaded.tokenize(text).length);
-    return await session.prompt(input,{...options,maxTokens:budget,stopOnAbortSignal:true});}
+    const budget=fitPrompt(input,systemPrompt,result.contextSize,options.maxTokens??512,text=>result.loaded.tokenize(text).length);
+    const reply=await session.prompt(input,{...options,maxTokens:budget,stopOnAbortSignal:true,...(pinned?{temperature:0}:{})});
+    if(pinned&&reply?.trim()&&!options.signal?.aborted)smolLm2Generated=true;
+    return reply;}
    finally{session.dispose({disposeSequence:false});}
   }finally{sequence.dispose();}
  }catch(e){await pool.close();throw e;}
@@ -95,12 +104,12 @@ try{while(true){let q;try{q=await rl.question('You > ');}catch{break;}if(q==='/e
  if(/^\/speech\s+--model\s+vits-ljs(?:\s|$)/.test(q)){controller=new AbortController();try{const file=await speakVitsLjs(q.replace(/^\/speech\s+--model\s+vits-ljs\s*/,''),{signal:controller.signal});console.log('Local VITS LJSpeech: '+file);}catch(e){console.error('VITS LJSpeech failed (no fallback): '+e.message);}finally{controller=undefined;}continue;}
  if(/^\/speech\s+--model\s+kokoro(?:\s|$)/.test(q)){controller=new AbortController();try{const file=await pinnedKokoroSpeech(q.replace(/^\/speech\s+--model\s+kokoro\s*/,''),{signal:controller.signal});console.log('Local Kokoro speech: '+file);}catch(e){console.error('Kokoro speech failed (no fallback): '+e.message);}finally{controller=undefined;}continue;}
  if(/^\/(image|video|vision|speech|music|transcribe|preview)(\s|$)/.test(q)){controller=new AbortController();try{const result=await omni.run(q.split(/\s+/)[0].slice(1),q.split(/\s+/).slice(1).join(' '),{signal:controller.signal,device:cfg.device});console.log('Media output: '+result);}catch(e){console.error('Media request failed (not sent to text model): '+e.message);}finally{controller=undefined;}continue;}
- if(q==='/use'){console.table(models.map(m=>({id:m.id,parametersB:m.parametersB||'unknown',tasks:m.tasks.join(', ')})));continue;}
+ if(q==='/use'){console.table(models.map(m=>({id:m.id,parametersB:m.parametersB||'unknown',tasks:m.tasks.join(', '),...(m===smolLm2Profile?{state:smolReadiness().state}:{})})));continue;}
  if(q.startsWith('/use ')){try{active=chooseModel(models,q.slice(5).trim());mode='core';console.log('Selected '+active.id);}catch(e){console.error(e.message);}continue;}
  if(q==='/models'){const catalog=JSON.parse(await readFile(new URL('./catalog.json',import.meta.url)));console.table(inventory(catalog,models));continue;}
  if(q.startsWith('/mode ')){const next=q.slice(6).trim();if(['auto','core','ensemble'].includes(next)){mode=next;console.log('Mode: '+mode);}else console.log('Use /mode auto, core or ensemble');continue;}
  if(q.startsWith("/mosaic ")){try{const r=await mosaicRun(q.slice(8).trim());console.log({evaluation:r.evaluation,loss:r.loss,selected:r.selected,executedParameters:r.executedParameters,status:r.status});}catch(e){console.error(e.message);}continue;}
- if(q==='/status'){console.log({mode,thinking,active:active.id,architecture:'sequential ensemble',device:cfg.device,backend:llamaBackend,preparedLanguageModels:language.prepared(),models:models.map(m=>m.id),separateModelInventoryParametersB:models.reduce((n,m)=>n+m.parametersB,0),integratedExternalParameters:0,fusedWeights:false});continue;}
+ if(q==='/status'){console.log({mode,thinking,active:active.id,architecture:mode==='core'?'single model':'sequential ensemble',device:cfg.device,backend:llamaBackend,preparedLanguageModels:language.prepared(),pinnedTextModel:smolReadiness(),models:models.map(m=>m.id),separateModelInventoryParametersB:models.reduce((n,m)=>n+m.parametersB,0),integratedExternalParameters:0,fusedWeights:false});continue;}
  if(q==='/think'||q==='/fast'){thinking=q==='/think';continue;}if(q==='/help'){console.log('/help /think /fast /status /new /exit /video <prompt> /speech --model kokoro|vits-ljs|matcha-ljs <text> /3d [--model ID] <input> /ocr <image.png|image.jpg> /label-image [--model vit|mobilenet] <image> /caption-image <image> /ask-image [--model smolvlm|smolvlm2] <image> <question> /draw-local [--model dreamshaper|sdxs-09|segmind-tiny-sd] <prompt> /speak-local <text> /shape-local <text> /shape-image <local PNG/JPEG> /depth-relief [--model v1|v2] [--solid] <image> /label-audio <audio.wav> /similarity [--model minilm|multilingual] [query,candidate,...] /translate en-es|es-en|en-fr <text> /transcribe [--model tiny-en|tiny|base-en|small-en|distil-small-en|distil-medium-en|distil-large-v3] [--language en] <wav>');continue;}if(q==='/reset'||q==='/new'){chat.reset();console.log('Conversation cleared.');continue;}
  const identity=identityAnswer(q);if(identity){console.log(identity);chat.record(q,identity);continue;}
  if(/^(like which|which models|what model are you|what models do you use)[?.!]*$/i.test(q.trim())){const answer=describeModels(models);console.log(answer);chat.record(q,answer);continue;}

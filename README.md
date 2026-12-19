@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.125 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
+HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.126 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
 
 ## Run
 
@@ -102,3 +102,9 @@ See the [maintainer's VITS LJSpeech instructions](https://k2-fsa.github.io/sherp
 - Put [the pinned `vocos-22khz-univ.onnx`](https://huggingface.co/k2-fsa/sherpa-onnx-models/blob/ee2b68f7463ba647b1d0585a3cddd725473cc40f/vocoder-models/vocos-22khz-univ.onnx) in that same directory. EvoAI verifies the acoustic model, vocoder, tokens and phonemizer tree. Restart EvoAI after setting the paths.
 
 Only short English sentences on Linux CPU were tested. The trusted native CLI receives text via local process arguments, so it may be visible to local process inspection. The Kokoro, VITS, Piper and unflagged speech paths are unchanged. See the [maintainer’s Matcha documentation](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/matcha.html) for model provenance. Weights, runtime, and generated audio are not bundled.
+
+### Optional SmolLM2 CPU text model
+
+Download the official [SmolLM2-360M-Instruct Q8_0 GGUF](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/blob/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f/smollm2-360m-instruct-q8_0.gguf), then point `EVOAI_SMOLLM2_GGUF` at its absolute path. Install the existing Node dependencies with `npm ci` before going offline. For CPU mode set `NAVURYX_DEVICE=cpu` or use `run.bat cpu` on Windows. At the interactive prompt, enter `/use local-smollm2-360m` and ask a question.
+
+The first request checks the file size and SHA-256 against the specified release. The profile uses the model's ChatML format and won't download other model weights or silently switch to a different model if the file is missing or altered. `/use` and `/status` distinguish configuration, file verification, and actual generation in the current session. The default language model does not change. This small model was checked on two basic factual prompts on Linux CPU. It failed an arithmetic word problem and did not always follow answer-format instructions. Windows was not tested. The GGUF is not included.
