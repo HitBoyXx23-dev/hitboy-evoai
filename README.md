@@ -1,10 +1,10 @@
 # HitBoy EvoAI
 
-HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.126 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
+HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.127 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
 
 ## Run
 
-Install Node.js 22 or newer, then run `npm ci` and `npm start`. On Windows, you can start the CLI with `run.bat` after installing dependencies. Enter `/help` to see the current commands or `/exit` to quit. For an existing compatible GGUF, place it in `local-models/` and run `/use` to find its ID. Some built-in profiles download model files on first use.
+Install Node.js 22 or newer, then run `npm ci` and `npm start`. On Windows, you can start the CLI with `run.bat` after installing dependencies. Enter `/help` to see the current commands or `/exit` to quit. See the local text setup below. Some media profiles download model files on their first use.
 
 ## Local media
 
@@ -103,8 +103,16 @@ See the [maintainer's VITS LJSpeech instructions](https://k2-fsa.github.io/sherp
 
 Only short English sentences on Linux CPU were tested. The trusted native CLI receives text via local process arguments, so it may be visible to local process inspection. The Kokoro, VITS, Piper and unflagged speech paths are unchanged. See the [maintainer’s Matcha documentation](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/matcha.html) for model provenance. Weights, runtime, and generated audio are not bundled.
 
-### Optional SmolLM2 CPU text model
+### Automatic local text and coding
 
-Download the official [SmolLM2-360M-Instruct Q8_0 GGUF](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/blob/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f/smollm2-360m-instruct-q8_0.gguf), then point `EVOAI_SMOLLM2_GGUF` at its absolute path. Install the existing Node dependencies with `npm ci` before going offline. For CPU mode set `NAVURYX_DEVICE=cpu` or use `run.bat cpu` on Windows. At the interactive prompt, enter `/use local-smollm2-360m` and ask a question.
+Install the Node dependencies with `npm ci`. Save one or more of these exact GGUFs under `models/` using the linked filename; an absolute environment override is optional. Then start the app and type your request. There is no model-selection step. `/code` remains an optional way to mark coding intent, not to pick a model.
 
-The first request checks the file size and SHA-256 against the specified release. The profile uses the model's ChatML format and won't download other model weights or silently switch to a different model if the file is missing or altered. `/use` and `/status` distinguish configuration, file verification, and actual generation in the current session. The default language model does not change. This small model was checked on two basic factual prompts on Linux CPU. It failed an arithmetic word problem and did not always follow answer-format instructions. Windows was not tested. The GGUF is not included.
+| Tested role | Pinned model | Optional override |
+| --- | --- | --- |
+| General text | [SmolLM2-360M-Instruct Q8_0](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/blob/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f/smollm2-360m-instruct-q8_0.gguf) | `EVOAI_SMOLLM2_GGUF` |
+| Coding | [Qwen2.5-Coder 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/blob/ebb2015119c907b064c512bf053e945850b5875f/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf) | `EVOAI_QWEN25_CODER_GGUF` |
+| Fallback | [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf) | `EVOAI_QWEN25_TEXT_GGUF` |
+
+The router checks each file's expected size and SHA-256 and uses one matching checkpoint per answer. Missing, altered or unusable files can only fall back within the requested category. The CLI prints the model that generated the answer; `/models` and `/status` show route state, provenance and any rejected candidates. Earlier manual selectors have been retired. Unpinned imported GGUFs aren't considered automatically, and no language weights are downloaded for you.
+
+Straightforward natural media requests use the corresponding configured media command, including 3D requests such as “render a 3D model of a chair.” Missing media does not turn into a text answer. Explicit local media commands such as `/draw-local` and `/shape-local` remain available with their own setup. This is verified task routing, not weight fusion, a live ranking of every checkpoint, or proof that all catalog models work. No weights are bundled.
