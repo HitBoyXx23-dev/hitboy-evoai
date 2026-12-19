@@ -107,3 +107,9 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - Actual interactive CLI, Linux x64, Node 24.24.0, Transformers.js 3.7.2, pinned SmolVLM-256M-Instruct q8 CPU with one global image view. Both editions returned 'The square is red.' and 'Blue' to the same square-color question with different PNG fixtures, and 'The shape shown is a circle.' for the shape question.
 - All three ONNX files matched upstream LFS size/SHA-256. The full offline unit suite passed 41/41 in each edition. See `tools/smolvlm-vqa-smoke-evidence.json`.
 - One checkpoint and three synthetic fixtures, not wider visual accuracy or Windows validation. No fixtures, model files or dependencies bundled. The release hold remains.
+
+## v0.10.113 CPU text-to-image
+
+- Exact interactive CLI on both editions generated actual 512×512 PNGs with the documented SDXS Q8_0 GGUF on Linux CPU: a red studio apple and blue breaking ocean waves. Outputs were visually checked, independently decoded and measured for RGB dominance. Outputs for the same prompt were byte-identical across editions; different prompts produced different image bytes.
+- Weight size and SHA-256 matched the pinned upstream LFS metadata. Inference used the official checksum-verified CPU release at commit da36a8e, not the independently attempted source build. Details and output hashes: `tools/sdxs-cpu-smoke-evidence.json`.
+- 44/44 tests passed per edition including standard CRC32 vector, corrupt PNG rejection and fail-closed output cleanup. Two prompts do not establish general quality, Windows support, or 21 working models per category. No generated outputs, weight or runtime bundled.

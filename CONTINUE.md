@@ -143,3 +143,7 @@ Added a fourth distinct upstream English ASR checkpoint, Whisper Small.en, pinne
 ## v0.10.112
 
 Added opt-in `/ask-image <local PNG or JPEG> <question>` via pinned local SmolVLM-256M-Instruct CPU q8. Keep the model revision and the three ONNX hashes linked; never substitute a text answer when local vision fails.
+
+## v0.10.113
+
+Added opt-in `/draw-local` for the pinned SDXS GGUF with an explicit trusted CPU `sd-cli` installation. The command checks the weight size/SHA-256 before spawning, saves only a structurally validated 512² PNG, and never falls through to another modality. Keep the pinned CPU build revision, conversion revision and weight digest aligned.

@@ -1,0 +1,63 @@
+{
+  "preview": "0.10.113",
+  "newVerifiedUpstreamCheckpoints": 1,
+  "model": {
+    "family": "IDKiro/SDXS-512-DreamShaper",
+    "convertedRepo": "concedo/sdxs-512-tinySDdistilled-GGUF",
+    "filename": "sdxs-512-tinySDdistilled_Q8_0.gguf",
+    "revision": "3144d898d61492f8382ffcabec055733fc5b2a0e",
+    "reportedLicense": "openrail++",
+    "bytes": 682847200,
+    "sha256": "409ab23582ee074c6b9d5395784fc0741b0599fb9d138686c69087c71678eb6a"
+  },
+  "runtime": {
+    "provenance": "checksum-verified official upstream release archive, not the independent source build",
+    "revision": "da36a8e152bca4e6fcf10a9c11af5445082b1067",
+    "release": "master-1266-da36a8e",
+    "archiveSha256": "0e3b4078ea75fc76d6cfb315d96a1501c806b3a85601488d9a1207a1afacbcb1",
+    "binarySha256": "3c439399201c945a78690fec8e36f65f15daeaeb1bf5e3b6e61599a90c249d70",
+    "host": "Debian 13 Linux x64, Node 24.24.0",
+    "device": "CPU"
+  },
+  "command": "/draw-local <prompt>",
+  "cfgScale": 1,
+  "steps": 1,
+  "seed": 42,
+  "sampler": "euler",
+  "threads": 3,
+  "cases": [
+    {
+      "prompt": "A centered studio product photograph of a single ripe bright red apple with a short brown stem, isolated against a clean plain white background",
+      "visualInspection": "Glossy red apple, visible stem, light studio background.",
+      "pngSize": [
+        512,
+        512
+      ],
+      "sha256BothEditions": "64122072136fa8dd8ea18b952baf9f6c4814d839604d78d500fd42f7cfac790c",
+      "fileBytes": 309062,
+      "pixelChecks": {
+        "redDominanceFraction": 0.1635,
+        "blueDominanceFraction": 0.0
+      }
+    },
+    {
+      "prompt": "A wide-angle landscape photograph of vivid deep blue ocean waves on a sunny day beneath a clear blue sky, open ocean and horizon",
+      "visualInspection": "Large blue breaking ocean waves, visible horizon and sky.",
+      "pngSize": [
+        512,
+        512
+      ],
+      "sha256BothEditions": "baa310ca3eba5f778f88dc2ddebd304697c62866444c17ab580f2d66c97cb7b6",
+      "fileBytes": 661762,
+      "pixelChecks": {
+        "redDominanceFraction": 0.0,
+        "blueDominanceFraction": 0.8499
+      }
+    }
+  ],
+  "limits": [
+    "Two prompts, independently generated in each exact CLI, not general image quality or a Windows check",
+    "No model/runtime or generated output bundled",
+    "No certification for 21 working models per category"
+  ]
+}

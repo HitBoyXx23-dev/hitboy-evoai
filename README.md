@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.112. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.113. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -92,3 +92,9 @@ Use `/transcribe --model small-en "clip.wav"` to select the pinned Small.en mode
 ## Local visual questions
 
 `/ask-image "photo.png" What color is the object?` runs the pinned SmolVLM-256M-Instruct q8 model on CPU. It accepts a local PNG or JPEG (up to 12 MiB and 16 megapixels), a plain-text question, and does not substitute a text model. First use may download public files (~260 MB for ONNX weights); the image and question stay on your machine. Use `node tools/verify-smolvlm-integrity.mjs` to compare the cached ONNX files against their published upstream hashes. It uses one global image view to bound CPU cost, so it may miss fine details. Answers can be wrong; this is not OCR or a general-accuracy guarantee.
+
+## Local CPU image generation
+
+`/draw-local a studio photograph of a red apple` generates one 512×512 PNG using SDXS-512-DreamShaper, not a procedural or text fallback. Set `EVOAI_SDXS_EXECUTABLE` and `EVOAI_SDXS_MODEL` to absolute paths. The executable must be your trusted **CPU build** of [stable-diffusion.cpp at the verified revision](https://github.com/leejet/stable-diffusion.cpp/tree/da36a8e152bca4e6fcf10a9c11af5445082b1067). The model is [the upstream-maintainer-documented community Q8_0 GGUF conversion](https://huggingface.co/concedo/sdxs-512-tinySDdistilled-GGUF/blob/3144d898d61492f8382ffcabec055733fc5b2a0e/sdxs-512-tinySDdistilled_Q8_0.gguf) (683 MB). Review the respective licenses and model terms before using or redistributing them. Nothing is fetched by this command: it verifies the model size and SHA-256, sends the prompt to the local executable, and validates the PNG. It does not authenticate your local executable. Do not configure an untrusted program.
+
+Linux x64 inference was checked against the checksum-verified [official CPU archive](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1266-da36a8e). For a separate local source build, use the GGML submodule pinned in that stable-diffusion.cpp commit and build only the `sd-cli` target with `-DCMAKE_BUILD_TYPE=Release -DSD_BUILD_EXAMPLES=ON -DSD_OPENSSL=OFF -DSD_WEBP=OFF -DSD_WEBM=OFF -DGGML_NATIVE=OFF`. The fixed preview uses 1 step, CFG 1, Euler, and seed 42. Other sizes, custom schedulers and Windows execution are not verified. Existing `/image` configuration is unchanged.
