@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.107. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.108. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -76,3 +76,7 @@ With Tesseract and its English language data already installed on PATH, run `/oc
 ## Local image caption
 
 `/caption-image "photo.png"` generates one short English description from a local PNG or JPEG using a pinned ViT-GPT2 model on CPU. First use downloads public runtime/model files; the input stays local. Captions may be inaccurate and are separate from OCR, labels, and general visual Q&A.
+
+### Closed depth-relief mesh
+
+`/depth-relief --solid "photo.png"` adds a flat base and connected side walls while preserving the model-inferred front and embedded photo. The default remains a single open surface. This is a closed front-photo relief with a flat back, not inferred reverse-side geometry or proof that the file meets a physical manufacturing spec.

@@ -85,3 +85,7 @@ Both exact Linux CLIs ran `/translate en-fr The train leaves at eight.` on the p
 ## v0.10.107 live CPU image captions
 
 Both exact Linux CLIs ran `/caption-image cats.png` using pinned [ViT-GPT2 q8](https://huggingface.co/Xenova/vit-gpt2-image-captioning/commit/077550ae0729f9af280c9d885ea9b0380fc8e815) and the public [COCO sample](https://huggingface.co/datasets/huggingface/documentation-images/blob/6c9281a0d8895d8236d4f47ea85cedade950b29e/coco_sample.png). Both returned “a cat laying on a couch with a cat laying on it.” This generated description is separate from classification; the wording is awkward and one fixture is not broad accuracy evidence. No image was uploaded. 36/36 tests per edition, parity 144 checked paths. No model weights, dependencies or test photos included.
+
+## v0.10.108 live CPU watertight relief
+
+Both exact Linux interactive builds used `/depth-relief --solid bread.png` with the public bread fixture and pinned Depth Anything V1 Small FP32. The textured GLBs have 5,376 vertices, 10,748 triangles, 16,122 manifold edges, and 2,688 distinct front depths. Direct binary inspection verified each shared edge is used twice with opposite winding; Blender independently imported the packed texture and UV layer, confirmed manifold edges and measured positive signed volume 0.1702 normalized units³. This is a single-photo inferred front with flat back and generated side walls, not reconstructed reverse surfaces or physical manufacturing approval. 37/37 tests each, parity 144 paths. No model weights or sample assets included.

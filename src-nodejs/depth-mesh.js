@@ -1,7 +1,7 @@
 import {validateGlb} from './glb.js';
 
 // A front-facing surface, not back/side reconstruction or calibrated depth.
-export function depthReliefGlb({dims,data}={}, aspect=1, source, texture) {
+export function depthReliefGlb({dims,data}={}, aspect=1, source, texture, {solid=false}={}) {
  if(!Array.isArray(dims)||dims.length!==2||dims.some(n=>!Number.isSafeInteger(n)||n<2)||dims[0]*dims[1]>2_000_000
    ||!data||data.length!==dims[0]*dims[1]||!Number.isFinite(aspect)||aspect<=0)throw Error('Invalid relative depth tensor');
  const [height,width]=dims;
@@ -9,7 +9,7 @@ export function depthReliefGlb({dims,data}={}, aspect=1, source, texture) {
  const rows=Math.min(height,Math.max(2,Math.round(64/Math.max(1,aspect))));
  if(texture!==undefined&&(!Buffer.isBuffer(texture)||texture.length<33||texture.length>16*1024*1024
    ||texture.toString('hex',0,8)!=='89504e470d0a1a0a'||texture.toString('ascii',12,16)!=='IHDR'))throw Error('Invalid embedded PNG texture');
- const count=cols*rows, values=[];
+ const frontCount=cols*rows,count=frontCount*(solid?2:1), values=[];
  const uv=texture?Buffer.alloc(count*8):null;
  let lo=Infinity,hi=-Infinity;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
@@ -20,21 +20,41 @@ export function depthReliefGlb({dims,data}={}, aspect=1, source, texture) {
  }
  if(!(hi-lo>1e-9)&&Number.isFinite(hi-lo))throw Error('Depth model returned a flat surface');
  if(!Number.isFinite(hi-lo))throw Error('Unusable depth range');
- const position=Buffer.alloc(count*12), indices=Buffer.alloc((rows-1)*(cols-1)*12);
+ const position=Buffer.alloc(count*12), indices=Buffer.alloc((rows-1)*(cols-1)*12*(solid?2:1)+(solid?2*(rows+cols-2)*12:0));
  const xSpan=Math.min(1,aspect),ySpan=Math.min(1,1/aspect);
  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   const i=y*cols+x, coords=[(x/(cols-1)-0.5)*xSpan,(0.5-y/(rows-1))*ySpan,(values[i]-lo)/(hi-lo)*0.35];
   if(uv){uv.writeFloatLE(x/(cols-1),i*8);uv.writeFloatLE(y/(rows-1),i*8+4);}
   coords.forEach((v,j)=>{const a=Math.fround(v);position.writeFloatLE(a,i*12+j*4);min[j]=Math.min(min[j],a);max[j]=Math.max(max[j],a);});
+  if(solid){
+   const back=i+frontCount, z=Math.fround(-0.03);
+   position.writeFloatLE(coords[0],back*12);position.writeFloatLE(coords[1],back*12+4);position.writeFloatLE(z,back*12+8);
+   min[2]=z;
+   if(uv){uv.writeFloatLE(x/(cols-1),back*8);uv.writeFloatLE(y/(rows-1),back*8+4);}
+  }
  }
  let offset=0;
+ const append=(...items)=>{for(const i of items){indices.writeUInt16LE(i,offset);offset+=2;}};
  for(let y=0;y<rows-1;y++)for(let x=0;x<cols-1;x++){
   const a=y*cols+x,b=a+1,c=a+cols,d=c+1;
-  for(const i of [a,c,b,b,c,d]){indices.writeUInt16LE(i,offset);offset+=2;}
+  append(a,c,b,b,c,d);
+  if(solid)append(a+frontCount,b+frontCount,c+frontCount,b+frontCount,d+frontCount,c+frontCount);
+ }
+ if(solid){
+  // Traverse the front perimeter in its existing winding; the side uses the reverse edge.
+  const rim=[];
+  for(let y=0;y<rows;y++)rim.push(y*cols);
+  for(let x=1;x<cols;x++)rim.push((rows-1)*cols+x);
+  for(let y=rows-2;y>=0;y--)rim.push(y*cols+cols-1);
+  for(let x=cols-2;x>=1;x--)rim.push(x);
+  for(let i=0;i<rim.length;i++){
+   const u=rim[i],v=rim[(i+1)%rim.length];
+   append(v,u,u+frontCount,v,u+frontCount,v+frontCount);
+  }
  }
  const doc={
-  asset:{version:'2.0',generator:'EvoAI relative-depth relief',...(source?{extras:{depthModel:source.repo,revision:source.revision}}:{})},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],
+  asset:{version:'2.0',generator:'EvoAI relative-depth relief',...((source||solid)?{extras:{...(source?{depthModel:source.repo,revision:source.revision}:{}),...(solid?{solidDepthRelief:true}:{})}}:{})},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],
   meshes:[{primitives:[{attributes:{POSITION:0},indices:1,mode:4}]}],
   buffers:[{byteLength:position.length+indices.length}],
   bufferViews:[{buffer:0,byteLength:position.length,target:34962},{buffer:0,byteOffset:position.length,byteLength:indices.length,target:34963}],

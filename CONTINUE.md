@@ -123,3 +123,7 @@ Added one pinned CPU OPUS-MT English→French direction; previous English↔Span
 ## v0.10.107
 
 Added explicit local CPU `/caption-image`, distinct from label-only classification and configured vision.
+
+## v0.10.108
+
+Added `/depth-relief --solid` with backed, watertight modeled topology. Both selected depth models still generate only the front depth; the back is flat, not inferred.

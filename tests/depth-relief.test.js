@@ -62,3 +62,24 @@ test('depth relief embeds aligned PNG bytes in GLB and binds UVs to the unlit ma
  assert.deepEqual(Array.from({length:8},(_,i)=>glb.readFloatLE(uv+i*4)),[0,0,1,0,0,1,1,1]);
  assert.throws(()=>depthReliefGlb({dims:[2,2],data:[1,2,3,4]},1,undefined,Buffer.alloc(33)),/Invalid embedded PNG/);
 });
+
+test('solid relief closes every edge with consistent winding and preserves front texture',()=>{
+ const glb=depthReliefGlb({dims:[3,4],data:new Float32Array(12).map((_,i)=>i)},1,undefined,png,{solid:true});
+ const {doc,bin}=parse(glb);
+ assert.equal(doc.asset.extras.solidDepthRelief,true);
+ assert.equal(doc.accessors[0].count,24);assert.equal(doc.accessors[1].count/3,44);
+ assert.ok(doc.accessors[0].min[2]<0);assert.equal(doc.materials[0].pbrMetallicRoughness.baseColorTexture.index,0);
+ const index=bin+doc.bufferViews[1].byteOffset,edges=new Map();
+ for(let i=0;i<doc.accessors[1].count;i+=3){
+  const tri=[0,1,2].map(j=>glb.readUInt16LE(index+2*(i+j)));
+  assert.equal(new Set(tri).size,3);
+  for(let j=0;j<3;j++){
+   const a=tri[j],b=tri[(j+1)%3],key=a<b?a+':'+b:b+':'+a;
+   const entry=edges.get(key)??[0,0];entry[0]++;entry[1]+=a<b?1:-1;edges.set(key,entry);
+  }
+ }
+ assert.ok([...edges.values()].every(([count,direction])=>count===2&&direction===0));
+ assert.deepEqual(parseDepthReliefRequest('--solid --model v2 "a b.png"'),{model:'v2',solid:true,input:'"a b.png"'});
+ assert.deepEqual(parseDepthReliefRequest('--model v2 --solid a.png'),{model:'v2',solid:true,input:'a.png'});
+ assert.throws(()=>parseDepthReliefRequest('--solid --solid a.png'),/Use/);
+});

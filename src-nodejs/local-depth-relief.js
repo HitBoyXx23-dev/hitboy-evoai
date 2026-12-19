@@ -12,19 +12,24 @@ export const depthProfiles=Object.freeze({
  v2:Object.freeze({repo:'onnx-community/depth-anything-v2-small-ONNX',revision:'c3b67641fd837b2368757101311e5d21e511441e'})
 });
 export function parseDepthReliefRequest(line) {
- const text=line.trim();
- if(text.startsWith('--')) {
-  const match=/^--model\s+(\S+)\s+(.+)$/s.exec(text);
-  if(!match||!Object.hasOwn(depthProfiles,match[1]))throw Error('Use /depth-relief [--model v1|v2] <local image>');
-  return {model:match[1],input:match[2].trim()};
+ let input=line.trim(),model='v1',selected=false,solid=false;
+ const usage='Use /depth-relief [--model v1|v2] [--solid] <local image>';
+ while(input.startsWith('--')){
+  let match;
+  if((match=/^--model\s+(\S+)\s+(.+)$/s.exec(input))&&!selected&&Object.hasOwn(depthProfiles,match[1])){
+   model=match[1];selected=true;input=match[2].trim();continue;
+  }
+  if((match=/^--solid\s+(.+)$/s.exec(input))&&!solid){solid=true;input=match[1].trim();continue;}
+  throw Error(usage);
  }
- return {model:'v1',input:text};
+ if(!input)throw Error(usage);
+ return {model,input,...(solid?{solid:true}:{})};
 }
 export async function encodeDepthTexture(image) {
  return image.toSharp().resize({width:2048,height:2048,fit:'inside',withoutEnlargement:true})
   .flatten({background:'#ffffff'}).toColourspace('srgb').png().toBuffer();
 }
-export async function generateDepthRelief(input,{signal,onProgress=console.log,model='v1'}={},{
+export async function generateDepthRelief(input,{signal,onProgress=console.log,model='v1',solid=false}={},{
  readImage=readOcrImage,loadRuntime=runtime,encodeTexture=encodeDepthTexture,root='outputs'
 }={}) {
  signal?.throwIfAborted();
@@ -44,7 +49,7 @@ export async function generateDepthRelief(input,{signal,onProgress=console.log,m
   progress_callback:e=>{if(e.status==='initiate')onProgress('Loading '+e.file);}
  });
  let mesh;
- try{signal?.throwIfAborted();const result=await depth(image);signal?.throwIfAborted();mesh=depthReliefGlb(result.predicted_depth,image.width/image.height,profile,texture);}
+ try{signal?.throwIfAborted();const result=await depth(image);signal?.throwIfAborted();mesh=depthReliefGlb(result.predicted_depth,image.width/image.height,profile,texture,{solid});}
  finally{await depth.dispose();}
  signal?.throwIfAborted();await mkdir(root,{recursive:true});
  const out=resolve(root,randomUUID()+'.glb'),temp=out+'.part';
