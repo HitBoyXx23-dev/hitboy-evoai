@@ -119,3 +119,7 @@ Added `/translate en-es|es-en <short text>` in both editions, backed by separate
 ## v0.10.106
 
 Added one pinned CPU OPUS-MT English→French direction; previous English↔Spanish routes remain. This is not general translation coverage.
+
+## v0.10.107
+
+Added explicit local CPU `/caption-image`, distinct from label-only classification and configured vision.

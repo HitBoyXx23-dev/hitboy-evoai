@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.106. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.107. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -72,3 +72,7 @@ With Tesseract and its English language data already installed on PATH, run `/oc
 ## Local translation
 
 `/translate en-es The train leaves at eight.` and `/translate es-en Necesito un vaso de agua.` translate short text up to 512 characters with fixed OPUS-MT models on CPU. The first use of each direction may download its public model files. Text generation happens locally, and input is not sent to a provider. Use `/translate en-fr The train leaves at eight.` for English to French. This is a three-direction preview, not broad language or translation quality certification.
+
+## Local image caption
+
+`/caption-image "photo.png"` generates one short English description from a local PNG or JPEG using a pinned ViT-GPT2 model on CPU. First use downloads public runtime/model files; the input stays local. Captions may be inaccurate and are separate from OCR, labels, and general visual Q&A.

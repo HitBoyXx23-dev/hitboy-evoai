@@ -81,3 +81,7 @@ Both exact Linux CLIs passed pinned OPUS-MT q8 translation: [English→Spanish](
 ## v0.10.106 live CPU English to French
 
 Both exact Linux CLIs ran `/translate en-fr The train leaves at eight.` on the pinned [OPUS-MT English–French model](https://huggingface.co/Xenova/opus-mt-en-fr/commit/28726206f80896b90035bd99cccd5cc1e151f916) in q8 and returned “Le train part à huit heures.” Existing English↔Spanish routes were preserved and covered by selection regression, not live-retested for this build. 35/35 tests each, parity across 142 files. The Marian fast-tokenizer compatibility warning remains; one fixture is not broader translation quality validation. No weights, dependencies, or user text included.
+
+## v0.10.107 live CPU image captions
+
+Both exact Linux CLIs ran `/caption-image cats.png` using pinned [ViT-GPT2 q8](https://huggingface.co/Xenova/vit-gpt2-image-captioning/commit/077550ae0729f9af280c9d885ea9b0380fc8e815) and the public [COCO sample](https://huggingface.co/datasets/huggingface/documentation-images/blob/6c9281a0d8895d8236d4f47ea85cedade950b29e/coco_sample.png). Both returned “a cat laying on a couch with a cat laying on it.” This generated description is separate from classification; the wording is awkward and one fixture is not broad accuracy evidence. No image was uploaded. 36/36 tests per edition, parity 144 checked paths. No model weights, dependencies or test photos included.
