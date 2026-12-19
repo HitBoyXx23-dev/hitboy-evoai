@@ -147,3 +147,10 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - Four actual interactive CLI runs: each edition generated 512×512 PNGs of a red apple and blue ocean waves with the separately trained SDXS-512-0.9 via the pinned maintainer-documented safetensors conversion. The conversion matched its published LFS SHA-256 and the native CPU archive matched its published release digest.
 - Images were independently decoded, visually inspected, and checked for red-versus-blue dominance. Each new image differs from the historical DreamShaper output for the same prompt and seed; two prompts are not a benchmark. Evidence: `tools/sdxs-09-cpu-smoke-evidence.json`.
 - 53/53 regression tests per edition. No Windows verification, no model counts or v1.0 claims, no model/PNG/runtime bundled. The existing DreamShaper default and its separate model path remain unchanged.
+
+
+## v0.10.119 Segmind Tiny-SD CPU image generation
+
+- The exact HitBoy interactive CLI produced one red-apple PNG, and the exact Navuryx interactive CLI produced one blue-ocean PNG, each 512×512, using the pinned documented Segmind Tiny-SD conversion. The model file matched its published LFS size and SHA-256 and was read by the checksum-verified official native CPU binary. No pickle load.
+- Subject and color were visually checked, independently decoded, and measured; each output differed from historical SDXS DreamShaper and 0.9 outputs for the same prompts. Evidence: `tools/segmind-tiny-sd-cpu-smoke-evidence.json`.
+- 54/54 tests per edition. Settings were Euler ancestral, 20 steps, CFG 7, 512², flash attention, and seed 42. Default DreamShaper and SDXS-0.9 remain unchanged. No generated outputs, weights, or runtimes in source ZIPs. No Windows, benchmark, or v1.0 coverage claim.

@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.118. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.119. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -133,3 +133,9 @@ Check the exact downloaded model files with `node tools/verify-distil-whisper-in
 `/draw-local --model sdxs-09 a red apple on a white background` selects the separate SDXS-512-0.9 checkpoint. It uses the same trusted local CPU `EVOAI_SDXS_EXECUTABLE` as DreamShaper, with `EVOAI_SDXS09_MODEL` pointing to the absolute path of the [pinned maintainer-documented safetensors conversion](https://huggingface.co/akleine/sdxs-09/blob/baed838f4d9dadf5ac369570d45ddc72c1cb1ad4/sdxs09.safetensors) (~1.34 GB; OpenRAIL++ terms). The converter credits [IDKiro's separate 0.9 model](https://huggingface.co/IDKiro/sdxs-512-0.9/tree/ac2953cd81085e34e979ce51795a017e7238a4e3). The tested artifact is the conversion, not the author's separate multi-file bundle.
 
 The command checks the selected file's exact size and SHA-256, uses local CPU inference with one step, CFG 1, and 512×512 output, and validates the PNG. It does not download assets or install Python. An unflagged `/draw-local` still uses DreamShaper and its own model path. This preview does not test other platforms or establish general image quality.
+
+### Segmind Tiny-SD (optional)
+
+`/draw-local --model segmind-tiny-sd a red apple on a white background` selects the separate Segmind Tiny-SD profile. Use the same trusted local CPU `EVOAI_SDXS_EXECUTABLE` as the existing draw profiles and set `EVOAI_SEGMIND_TINY_SD_MODEL` to the absolute path of the [pinned documented single-file conversion](https://huggingface.co/turingevo/tiny-sd-safetensors/blob/4764edaaba1ec50aa785f0589532bdc14391337f/segmind_tiny-sd.safetensors) (~1.06 GB). The publisher identifies [Segmind Tiny-SD](https://huggingface.co/segmind/tiny-sd/tree/67b0d28ff1c11ce1002b2ce6377f1c1eda02d779) as the source model. The tested artifact is the conversion, not the author's split checkpoint bundle. Follow the upstream CreativeML OpenRAIL-M terms; model files are not distributed by this preview.
+
+This path uses Euler ancestral, 20 steps, CFG 7, flash attention, seed 42 and 512×512 output. It checks the exact selected file size and SHA-256 and validates the produced PNG without running Python or downloading files during the command. DreamShaper remains the unflagged default and the SDXS-0.9 profile is unchanged. This is a narrow Linux CPU smoke test, not a claim that all prompts or platforms work.

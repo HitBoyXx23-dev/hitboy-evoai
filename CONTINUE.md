@@ -168,3 +168,7 @@ Added the pinned official Distil-Whisper small.en and medium.en q8 CPU profiles.
 ## v0.10.118
 
 Added explicit optional `/draw-local --model sdxs-09 <prompt>`, through the same trusted CPU stable-diffusion.cpp baseline and a separately verified maintainer-documented safetensors conversion of SDXS-512-0.9. Keep a distinct model path, size and SHA-256; no substitutions, weights/runtime bundling, or default DreamShaper change.
+
+## v0.10.119
+
+Added optional `/draw-local --model segmind-tiny-sd <prompt>`, using a pinned documented single-file safetensors conversion and its distinct native sampler profile. Do not reuse either SDXS weight/path, force Python onto the app, or redistribute weights. The published conversion names Segmind Tiny-SD as its base; the author's listed revision is reference provenance, not an assertion that the converter pinned that precise author revision.

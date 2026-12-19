@@ -32,11 +32,22 @@ export const sdxs09Profile=Object.freeze({
  runtimeRevision:sdxsProfile.runtimeRevision,size:512,
 });
 
+export const segmindTinySdProfile=Object.freeze({
+ repo:'turingevo/tiny-sd-safetensors', revision:'4764edaaba1ec50aa785f0589532bdc14391337f',
+ authorRepo:'segmind/tiny-sd', authorReferenceRevision:'67b0d28ff1c11ce1002b2ce6377f1c1eda02d779',
+ filename:'segmind_tiny-sd.safetensors', bytes:1060307606,
+ sha256:'92e00b860c409f8cfc521a94f779009c6ebd28bf07670bf50e747682ab7b3b72',
+ runtimeRevision:sdxsProfile.runtimeRevision,size:512,
+});
+const SDXS_SETTINGS=Object.freeze(['--cfg-scale','1','--steps','1','--sampling-method','euler']);
+const SEGMIND_SETTINGS=Object.freeze(['--cfg-scale','7','--steps','20','--sampling-method','euler_a','--diffusion-fa']);
+
 export function parseSdxsRequest(input){
  const line=input.trim();
  if(!line.startsWith('--'))return {prompt:line,profile:sdxsProfile,modelVariable:'EVOAI_SDXS_MODEL'};
- const match=/^--model\s+(dreamshaper|sdxs-09)\s+(.+)$/s.exec(line);
- if(!match)throw Error('Use /draw-local [--model dreamshaper|sdxs-09] <prompt>');
+ const match=/^--model\s+(dreamshaper|sdxs-09|segmind-tiny-sd)\s+(.+)$/s.exec(line);
+ if(!match)throw Error('Use /draw-local [--model dreamshaper|sdxs-09|segmind-tiny-sd] <prompt>');
+ if(match[1]==='segmind-tiny-sd')return {prompt:match[2].trim(),profile:segmindTinySdProfile,modelVariable:'EVOAI_SEGMIND_TINY_SD_MODEL'};
  return match[1]==='sdxs-09'
   ?{prompt:match[2].trim(),profile:sdxs09Profile,modelVariable:'EVOAI_SDXS09_MODEL'}
   :{prompt:match[2].trim(),profile:sdxsProfile,modelVariable:'EVOAI_SDXS_MODEL'};
@@ -114,7 +125,7 @@ export async function generateSdxs(input,{signal,onProgress=console.log,env=proc
  signal?.throwIfAborted();
  const run=makeNative({executable,profiles:{cpu:[
   '--model',model,'--prompt','{prompt}','--output','{output}','--width','512','--height','512',
-  '--cfg-scale','1','--steps','1','--sampling-method','euler','--seed','42','--threads','3',
+  ...(profile===segmindTinySdProfile?SEGMIND_SETTINGS:SDXS_SETTINGS),'--seed','42','--threads',profile===segmindTinySdProfile?'4':'3',
  ]}});
  const output=await run(prompt,{device:'cpu',signal,timeout:300000,onProgress:()=>{}});
  try{

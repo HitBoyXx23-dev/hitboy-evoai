@@ -70,3 +70,32 @@ test('SDXS-0.9 is explicit, pinned independently, and cannot use the default Dre
   makeNative:()=>assert.fail('a failed weight check cannot start inference'),
  }),/wrong bytes/);
 });
+
+test('Segmind Tiny-SD selects independent weight integrity and the documented 20-step native profile',async()=>{
+ const {parseSdxsRequest,segmindTinySdProfile,sdxsProfile}=await import('../src-nodejs/local-sdxs.js');
+ const selected=parseSdxsRequest('--model segmind-tiny-sd a blue wave');
+ assert.equal(selected.profile,segmindTinySdProfile);assert.equal(selected.modelVariable,'EVOAI_SEGMIND_TINY_SD_MODEL');
+ assert.equal(parseSdxsRequest('a blue wave').profile,sdxsProfile);
+ assert.notEqual(segmindTinySdProfile.sha256,sdxsProfile.sha256);
+ assert.equal(segmindTinySdProfile.revision,'4764edaaba1ec50aa785f0589532bdc14391337f');
+ const executable=resolve('sd-cli'),model=resolve('segmind_tiny-sd.safetensors'),out=resolve('fixture.png');
+ const env={EVOAI_SDXS_EXECUTABLE:executable,EVOAI_SEGMIND_TINY_SD_MODEL:model};
+ let verified=false,decoded=false;
+ const result=await generateSdxs('--model segmind-tiny-sd a blue wave',{env,onProgress:()=>{}},{
+  checkExecutable:async p=>assert.equal(p,executable),
+  verifyWeight:async (p,_sig,profile)=>{assert.equal(p,model);assert.equal(profile,segmindTinySdProfile);verified=true;},
+  makeNative:conf=>{
+   assert.equal(verified,true);
+   const args=conf.profiles.cpu;
+   assert.equal(args[args.indexOf('--model')+1],model);
+   assert.equal(args[args.indexOf('--cfg-scale')+1],'7');
+   assert.equal(args[args.indexOf('--steps')+1],'20');
+   assert.equal(args[args.indexOf('--sampling-method')+1],'euler_a');
+   assert.ok(args.includes('--diffusion-fa'));
+   return async (text,opts)=>{assert.equal(text,'a blue wave');assert.equal(opts.device,'cpu');return out;};
+  },
+  validate:async p=>{assert.equal(p,out);decoded=true;},
+ });
+ assert.equal(result,out);assert.equal(decoded,true);
+ await assert.rejects(generateSdxs('--model segmind-tiny-sd a blue wave',{env:{EVOAI_SDXS_EXECUTABLE:executable,EVOAI_SDXS_MODEL:resolve('other.gguf')}}),/EVOAI_SEGMIND_TINY_SD_MODEL/);
+});
