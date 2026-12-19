@@ -11,11 +11,12 @@ export function decodePcmWav(b){
  for(let i=0;i<out.length;i++){const x=i*rate/16000,a=Math.floor(x),f=x-a;out[i]=sample(a)*(1-f)+sample(Math.min(a+1,frames-1))*f;}return out;
 }
 export const whisperProfiles=Object.freeze({
+ 'base-en':Object.freeze({repo:'Xenova/whisper-base.en',revision:'95bf40a508535962c6483ead40270b2e32267508'}),
  'tiny-en':Object.freeze({repo:'Xenova/whisper-tiny.en',revision:'79fb389fc764e7c395bd330e9531d9d32ada7049'}),
  tiny:Object.freeze({repo:'Xenova/whisper-tiny',revision:'5332fcc35e32a33b86612b9a57a89be7906102b1'})
 });
 export function parseWhisperRequest(line){
- const usage='Use /transcribe [--model tiny-en|tiny] [--language en] <local WAV>';
+ const usage='Use /transcribe [--model tiny-en|tiny|base-en] [--language en] <local WAV>';
  let input=line.trim(),model='tiny-en',language='en';const selected=new Set();
  while(input.startsWith('--')){
   const option=/^--(model|language)\s+(\S+)\s+(.+)$/s.exec(input);

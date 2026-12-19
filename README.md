@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.109. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.110. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -84,3 +84,5 @@ With Tesseract and its English language data already installed on PATH, run `/oc
 ## Local Whisper model choice
 
 `/transcribe clip.wav` uses pinned English-only Tiny.en. To use the distinct multilingual Tiny checkpoint for English, run `/transcribe --model tiny --language en "clip.wav"`. Only English is exposed in this preview. Input remains local; first use may fetch public model files. The CLI does not automatically translate or claim support for untested language directions.
+
+To select the distinct pinned English Base.en checkpoint, use `/transcribe --model base-en "clip.wav"`. After the public files are cached, `node tools/verify-whisper-base-integrity.mjs` checks both q8 ONNX weights against upstream byte lengths and SHA-256 digests. It checks the model files only, not transcription accuracy.

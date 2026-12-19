@@ -131,3 +131,7 @@ Added `/depth-relief --solid` with backed, watertight modeled topology. Both sel
 ## v0.10.109
 
 Named two distinct pinned Whisper ONNX checkpoints: Tiny.en for the default English path and multilingual Tiny for verified English transcription. Spanish was not verified and is not exposed.
+
+## v0.10.110
+
+Added distinct Whisper Base.en q8 for English with the cache integrity verifier. Keep exact revision and upstream LFS digests together; do not infer Spanish support.
