@@ -1,3 +1,4 @@
+import {cpuAudioInstallEnv} from './cpu-audio-env.js';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile,access,rm} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -6,8 +7,8 @@ let pending;
 export async function runtime(){
  if(!pending)pending=(async()=>{
   try{await access(new URL('../node_modules/@huggingface/transformers/package.json',import.meta.url));}catch(e){if(e.code!=='ENOENT')throw e;
-   console.log('Installing optional music inference runtime...');
-   await new Promise((ok,fail)=>{const win=process.platform==='win32';const args=['install','--no-save','--no-package-lock','--no-fund','@huggingface/transformers@3.7.2','kokoro-js@1.2.1'];const child=spawn(win?'cmd.exe':'npm',win?['/d','/c','npm',...args]:args,{cwd:new URL('../',import.meta.url),shell:false,stdio:'inherit',windowsHide:true});child.once('error',fail);child.once('close',c=>c===0?ok():fail(Error('Music runtime installation failed: '+c)));});
+   console.log('Installing optional CPU audio inference runtime...');
+   await new Promise((ok,fail)=>{const win=process.platform==='win32';const args=['install','--no-save','--no-package-lock','--no-fund','@huggingface/transformers@3.7.2','kokoro-js@1.2.1'];const child=spawn(win?'cmd.exe':'npm',win?['/d','/c','npm',...args]:args,{cwd:new URL('../',import.meta.url),env:cpuAudioInstallEnv(),shell:false,stdio:'inherit',windowsHide:true});child.once('error',fail);child.once('close',c=>c===0?ok():fail(Error('Music runtime installation failed: '+c)));});
   }return import('@huggingface/transformers');
  })().catch(e=>{pending=undefined;throw e;});return pending;
 }

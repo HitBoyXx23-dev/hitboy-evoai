@@ -1,0 +1,79 @@
+# HitBoy EvoAI 0.10.91 preview validation
+
+Release hold: this build does not meet 21 distinct working models per category. No GitHub commit, tag or release has been published.
+
+- Offline: `npm test`, 10 tests passed, including a mocked ComfyUI workflow and the model verification matrix. Mocked tests are not live inference.
+- Fresh Node 24.24.0 Linux x64 workspace: `npm install --no-audit --no-fund` succeeded with Node llama.cpp 3.22.4.
+- Live CPU text: through the interactive CLI, selected the imported, checksum-verified [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/main/qwen2.5-0.5b-instruct-q4_k_m.gguf). The CLI returned “Paris” and reported the loaded model. One live text model smoke test.
+- Live CPU code: through the interactive `/code` command, registered the checksum-verified [Qwen2.5 Coder 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/blob/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf). It returned the requested JavaScript `double(n)` function and reported the loaded coding model. The generated source was inspected, not executed. One live coding model smoke test.
+- `npm run models:verify` with empty profile/fixture objects listed all nine categories and correctly refused release (exit 1).
+- No ready live ComfyUI backend, 3D workflow plus weights, or GPU was available in the test environment. Model weights are not bundled. ComfyUI, vision and Windows inference are not verified by these tests.
+- The package still references the selected HBL-1.0-020 draft. Confirm the exact license text and third-party notices before an external release; no licensing change is made here.
+
+To reproduce the CPU tests, use the README's GGUF import for chat and register a local coding model in `local-models.json` with an ID starting `local-`, `tasks:["coding"]`, the GGUF path, upstream repo, and parameter count. Set `NAVURYX_DEVICE=cpu` and `GPU_LAYERS=0` before `npm start`.
+
+The reusable CPU verification command in `tools/verify-cpu-inference.mjs` also passed with these two existing local GGUFs. Both smoke checks ran through the interactive CLI without model downloads or execution of generated JavaScript. No live media or Windows evidence was added.
+
+## Live CPU transcription and edition parity
+
+- Actual interactive `/transcribe` with pinned Transformers.js 3.7.2 and [Xenova Whisper tiny.en](https://huggingface.co/Xenova/whisper-tiny.en) transcribed a synthetic 16 kHz PCM WAV correctly: “The blue bicycle is standing next to the red door.” This is one live English transcription smoke test, not broad audio coverage. No user audio or weights are included.
+- The optional CPU audio dependency installer defaults to skipping the unused ONNX CUDA download. Existing explicit environment overrides are preserved.
+- Run `node tools/check-edition-parity.mjs <HitBoy-folder> <Navuryx-folder>` with separate trusted copies. It verifies shared code, examples, test commands and locked dependencies; the NeuralSight browser preview has separate themes.
+
+## v0.10.92 CPU speech smoke
+
+- Linux x64, Node.js 24.24.0, kokoro-js 1.2.1 with ONNX Kokoro-82M-v1.0, q8 CPU, default af_heart voice. In this edition’s actual interactive CLI, `/speech The blue bicycle is standing next to the red door.` returned a generated WAV. FFprobe confirmed signed 16-bit PCM, mono, 24 kHz, 3.400 seconds. No Windows SAPI, GPU, or cloud inference service was used. The synthetic WAV, dependencies, and model weights are not bundled.
+- 11/11 regression tests in each edition; parity verified across 125 runtime, test, runner, and example files plus matching locked dependencies.
+- This verifies one speech model on one fixture only. Live 3D and 21-per-category release coverage remain unverified; not v1.0.0.
+
+## v0.10.93 cancellation regressions
+
+15/15 local tests passed across each edition. Four new mocked cancellation cases cover pre-submit abort, deletion scoped to an acknowledged queued job ID, abort while reading an already-completed job with no saved output, and no deletion when the request was not acknowledged. These tests do not verify a live ComfyUI service or interrupt a remote job that has started. Edition parity passed for 126 checked files. Prior live text, coding, transcription and speech smoke results were recorded on older previews; no new model inference this pass.
+
+## v0.10.94 backend diagnostics
+
+18/18 tests passed in each edition, with parity across 129 checked files. Mock responses verify CPU validation, no redirects, proxy HTML and malformed payload rejection, a bounded response, failed HTTP status handling, and one check per backend origin. No additional live inference was run and no v1.0 gate was cleared. See the [ComfyUI server API](https://docs.comfy.org/development/comfyui-server/comms_routes).
+
+## v0.10.95 local OCR
+
+This edition’s exact interactive CLI ran `/ocr "fixture image.png"` with locally installed Tesseract 5.5.0 and English language data on Linux. It returned the exact text `LOCAL OCR TEST 2026` from a synthetic PNG. No network calls, installations, or model downloads were needed. Both editions passed 20/20 Node tests and the 131-path parity check. This verifies one OCR engine on one image, not general vision, live 3D, or 21 working models per category.
+
+## v0.10.96 JPEG OCR
+
+Exact interactive CLI on Linux Tesseract 5.5.0 read the expected synthetic sentence from both PNG and progressive JPEG in this edition. 21/21 regressions per edition; parity across 131 checked files. These tests are OCR only; no new full vision, 3D or other live model results.
+
+## v0.10.97 live CPU image labels
+
+Exact interactive CLI `/label-image cats.png` on Linux CPU with Transformers.js 3.7.2 and [Xenova ViT](https://huggingface.co/Xenova/vit-base-patch16-224) q8 classified the pinned public [COCO fixture](https://huggingface.co/datasets/huggingface/documentation-images/blob/6c9281a0d8895d8236d4f47ea85cedade950b29e/coco_sample.png) as Egyptian cat (82.1%), tabby (12.2%), then tiger cat (4.5%). ONNX SHA-256: fe13a717a54c0f6ef1a966e0dd67a82e532e0898018fc50f7c37d437c225074a. The image remained local during inference. Both editions passed 23/23 tests and parity across 133 paths. This is one model/fixture, not general vision, live 3D, 21 per category, or v1 readiness. Neither weights nor fixture are included.
+
+## v0.10.98 two CPU classifiers
+
+Exact live interactive CLI results on both Linux previews: default ViT q8 at [66fef68](https://huggingface.co/Xenova/vit-base-patch16-224/commit/66fef688e8dbe77dd9d5aa256353f9ad8b0ef799) returned Egyptian cat (82.1%) on the previous COCO fixture. MobileNetV2 fp32 at [c5903ea](https://huggingface.co/onnx-community/mobilenet_v2_1.0_224/commit/c5903ea5f5bb219f02c85a778af0fedf14f502d8) returned tabby (75.9%) on that fixture and Samoyed (48.2%) on the official [PyTorch MobileNet sample](https://pytorch.org/hub/pytorch_vision_mobilenet_v2/). The MobileNetV2 q8 export misclassified both and is intentionally not exposed. 24/24 Node tests passed each; parity verified across 133 checked paths. No general vision, live 3D, or 21 verified models per category. No weights/fixture bundled.
+
+## v0.10.99 actual CPU depth-relief geometry
+
+On Linux, the exact interactive `/depth-relief bread.png` used pinned [Depth Anything Small](https://huggingface.co/Xenova/depth-anything-small-hf/commit/2e942621ab9f2371c1df9eb223291b5ac31475e6) fp32 through Transformers.js 3.7.2, with the [upstream public bread image](https://huggingface.co/datasets/Xenova/transformers.js-docs/blob/main/bread_small.png). Both CLI builds produced a 63,904-byte GLB with 2,688 finite vertices at distinct relative depths and 5,166 triangles with in-bounds vertex indices. 26/26 tests per edition and parity over 136 paths. This proves one local depth model and actual front-facing relief geometry, not full reconstruction or model quality/scale accuracy. No images, GLBs, installed packages, or model weights are bundled.
+
+## v0.10.100 two live CPU depth models
+
+Both exact interactive Linux CLIs verified V1 and [V2 Small fp32](https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/commit/c3b67641fd837b2368757101311e5d21e511441e) from the same public bread photo. Each GLB contained 2,688 vertices with distinct finite depths and 5,166 in-bounds triangles, with the chosen model revision in its metadata. Position buffer SHA-256 differs by model (V1 0a025cb5dde8186ea646efd040b156ffd2088f5f09c9a82d12a59cbd67ab39df, V2 9415733a0f5628cc31672afd324e08a5cf6dfefcabca243966adcdc2e8b81cc9) and matches between editions. 27/27 tests each; parity over 136 checked paths. These are two front-facing relief options, not full object reconstruction, general model accuracy validation, or the 21-per-category goal. Assets and model weights are excluded.
+
+## v0.10.101 actual textured mesh and render
+
+Both exact Linux v0.10.101 interactive CLIs generated an 809,300-byte textured GLB through `/depth-relief --model v2 bread.png` with the public test photo and pinned Depth Anything V2 Small FP32 on CPU. Both meshes preserve 2,688 vertices and 5,166 indexed triangles. Each packed 640×424 RGB PNG compared pixel-for-pixel equal to the canonical decoded source. Blender 4.3.2 imported packed texture and UVs, then rendered each with Cycles CPU: 11,008 opaque render pixels and 5,747 distinct rounded RGB colors. The texture is embedded, not an external file reference. 28/28 tests each; parity over 136 checked paths. No full reconstruction, weights, photos or generated GLBs included.
+
+## v0.10.102 live CPU environmental audio labels
+
+Both exact Linux interactive previews ran `/label-audio meow.wav` on the short public [Transformers.js AST demo WAV](https://huggingface.co/docs/transformers.js/en/api/pipelines) (converted to mono 16 kHz PCM) with public [Audio Spectrogram Transformer q8](https://huggingface.co/Xenova/ast-finetuned-audioset-10-10-0.4593/commit/249a1fbf0286b40e7f1ed687a8ae396997bf7dc6). Both returned Meow (57.1%), Cat (22.1%), Domestic animals/pets (10.8%). The clip was only decoded and classified locally. 30/30 tests each; parity across 138 checked files. One sound-label smoke test, not a broad model-quality claim or 1.0 release evidence. No clip, weights, or dependencies are bundled.
+
+## v0.10.103 live CPU semantic embeddings
+
+Both exact Linux CLI builds passed `/similarity ["A cat is asleep on a couch.","How do I change a car tire?","A kitten is sleeping on the sofa."]` with fixed [MiniLM-L6-v2 q8 revision](https://huggingface.co/Xenova/all-MiniLM-L6-v2/commit/751bff37182d3f1213fa05d7196b954e230abad9). The related candidate scored 0.7687 and ranked above the unrelated candidate (−0.0163); results matched between editions. 32/32 Node tests passed each and parity passed for 140 checked paths. Scores are cosine similarity, not probabilities. One synthetic ranking smoke test is not a model-quality benchmark or 1.0 proof. Input stays local; no installed runtime or weights are bundled.
+
+## v0.10.104 live bilingual semantic ranking
+
+Both exact Linux CLI builds passed three local CPU ranking smoke cases: default English MiniLM retained 0.7687 vs −0.0163 on the English cat paraphrase fixture; pinned [multilingual MiniLM-L12-v2 q8](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/commit/2c4055b12046f11709e9df2c122e59ffbdc2f900) scored 0.9536 vs −0.1076 on that same fixture, and ranked an equivalent Spanish train sentence 0.9626 ahead of unrelated Spanish soup text 0.0006. Both editions returned identical outputs. 33/33 tests each; parity across 140 checked files. These synthetic cases do not imply broad multilingual accuracy or translate text. No weights/fixtures/dependencies packaged.
+
+## v0.10.105 local CPU translation
+
+Both exact Linux CLIs passed pinned OPUS-MT q8 translation: [English→Spanish](https://huggingface.co/Xenova/opus-mt-en-es/commit/4b002a4c7edd54a7ced58877258b87f7efd3f892) “The train leaves at eight.” → “El tren sale a las ocho.”; [Spanish→English](https://huggingface.co/Xenova/opus-mt-es-en/commit/eadfd7c658a9d8929ac3b8e996b68a68e2c7d480) “Necesito un vaso de agua.” → “I need a glass of water.” No synthetic text left the inference process. Transformers.js emitted a Marian fast-tokenizer compatibility warning; these short smoke cases do not prove broad quality or additional language coverage. 35/35 tests each and parity across 142 files. No weights/dependencies included or release promoted.

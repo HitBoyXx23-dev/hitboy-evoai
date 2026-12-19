@@ -1,0 +1,11 @@
+{
+  "3d": {
+    "protocol": "comfyui",
+    "url": "http://127.0.0.1:8188",
+    "workflow": "workflows/3d.json",
+    "inputMode": "image",
+    "imageNode": "6",
+    "imageField": "image",
+    "outputNode": "9"
+  }
+}

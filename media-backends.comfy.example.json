@@ -1,0 +1,34 @@
+{
+  "video": {
+    "protocol": "comfyui",
+    "url": "http://127.0.0.1:8188",
+    "workflow": "workflows/video.json",
+    "promptNode": "6",
+    "promptField": "text",
+    "outputNode": "9"
+  },
+  "music": {
+    "protocol": "comfyui",
+    "url": "http://127.0.0.1:8188",
+    "workflow": "workflows/music.json",
+    "promptNode": "6",
+    "promptField": "text",
+    "outputNode": "9"
+  },
+  "speech": {
+    "protocol": "comfyui",
+    "url": "http://127.0.0.1:8188",
+    "workflow": "workflows/speech.json",
+    "promptNode": "6",
+    "promptField": "text",
+    "outputNode": "9"
+  },
+  "image": {
+    "protocol": "comfyui",
+    "url": "http://127.0.0.1:8188",
+    "workflow": "workflows/image.json",
+    "promptNode": "6",
+    "promptField": "text",
+    "outputNode": "9"
+  }
+}

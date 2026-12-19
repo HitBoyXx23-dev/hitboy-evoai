@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.79. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.105. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -14,5 +14,61 @@ New: `/transcribe path-to-file.wav` automatically prepares Whisper tiny English 
 ## Local GGUF import
 Create a `local-models` folder next to run.bat and place compatible GGUF files there. Start the app, enter `/use` to list models, then `/use local-import-1` (or the displayed ID). No JSON registration is required. Imported model parameter counts are unknown and excluded from totals. Header validation does not guarantee inference compatibility. Use models you have permission to run.
 
-### v0.10.79 media update
+### v0.10.81 media update
 Music uses the dedicated MusicGen model class rather than the speech pipeline. Neural speech attempts Kokoro first, with Windows SAPI fallback; `/speech --voice am_michael Hello` selects a voice. Video defaults to a four-second animated still preview if no native video backend is configured; FFmpeg must be installed on PATH. This is not neural video generation. Windows inference and package availability are not verified for these changes.
+
+### 0.10.81
+See CONTINUE.md for candidate catalog and explicit preview command.
+
+## 0.10.81: ComfyUI workflow integration
+Install and start ComfyUI separately, install the model weights and nodes required by your chosen workflow, and export the workflow in API format (not the editor format). Copy `media-backends.comfy.example.json` to `media-backends.json` and adjust each workflow path, prompt node, prompt field and output node to match your exported graph. Remove unused entries. Restart EvoAI. Use `/video`, `/music`, `/speech` or `/image`. The configured workflow determines the actual model. No weights or custom nodes are bundled. Cancellation stops local waiting, not the remote job. The existing preflight display may report executable-related warnings for ComfyUI; use actual generation to verify. Live GPU generation is not tested.
+
+### v0.10.87 media audit
+
+`npm run media:models` exits with code 1 when a declared ComfyUI weight file is missing or the configuration is invalid. An incomplete inventory is no longer reported as a successful audit. Existing workflow-only profiles may still be audited without a manifest; successful audits do not verify GPU inference.
+
+### v0.10.88: ComfyUI 3D generation
+
+1. Run your configured ComfyUI installation. Install the nodes and weights for a 3D workflow you have permission to use. EvoAI does not install nodes or weights for you.
+2. Export the workflow as API JSON. Merge `media-backends.3d.example.json` into `media-backends.json` (or copy it if you do not have a config yet). Update the workflow path and input/output node IDs. Use a node that returns a saved GLB in its `3d` history output, such as SaveGLB.
+3. For an image workflow, add a PNG, JPEG or WebP to ComfyUI's input list first. Run `npm run media:3d -- "example.png"`, or `/3d example.png` inside EvoAI. For a workflow with actual text conditioning, set `"inputMode": "text"` and map `promptNode` and `promptField` instead.
+4. Configure alternate workflows under `3d.models` and select one with `npm run media:3d -- --model your-id "example.png"` or `/3d --model your-id example.png`. Run `npm run media:models` to check configuration.
+
+EvoAI saves a structurally checked GLB from the configured output node. Paths and URLs are not accepted for image-mode prompts, and EvoAI does not upload images automatically. The stock [ComfyUI Hunyuan3D example](https://comfy.org/hub/workflows/hy-3d-2-0-b3437893d89d/) takes an image. `/model-options 3d` shows candidate upstream projects, not installed or verified backends. Candidate counts in any category are not inference results.
+
+### v0.10.89: verification before release
+
+`npm test` runs the offline regression suite. [MODEL_VERIFICATION.md](MODEL_VERIFICATION.md) shows how to run `npm run models:verify -- media-backends.json test-inputs.json` against your configured ComfyUI profiles. Candidate names and mocked outputs are not live model checks. This build is not v1.0.0.
+
+## Pre-release CPU inference check
+
+Run `node tools/verify-cpu-inference.mjs <chat.gguf> <coder.gguf>` after installing dependencies. Supply two local compatible instruct GGUFs. It exercises the interactive chat and coding entry points in an isolated workspace and does not run generated code or download weights. Passing is only one smoke test per modality, not a 1.0 release qualification. See [model verification](MODEL_VERIFICATION.md) for the separate ComfyUI workflow checks.
+
+## v0.10.91
+Both editions use the same runtime, commands, locked dependencies and tests. Edition parity enforces the same version, distinct names and distribution metadata, and separate NeuralSight colors. The CPU audio first-run installer skips unused CUDA binaries by default. See TEST-RESULTS.md for the live local transcription check.
+
+Kokoro speech has a Linux CPU smoke test in both editions. The audio runtime skips optional CUDA provisioning by default. See TEST-RESULTS.md for scope.
+
+## Local OCR
+
+With Tesseract and its English language data already installed on PATH, run `/ocr "path to image.png"` to read printed English from a local PNG or JPEG. The image stays local. Input limits: 12 MiB and 16 megapixels. OCR does not caption or analyze an image; `/vision` remains a separate configured capability.
+
+## Local AI image labels
+
+`/label-image "photo.jpg"` returns up to three labels from a local quantized ViT image classifier. Use `/label-image --model mobilenet "photo.jpg"` for full-precision MobileNetV2. Both CPU model revisions are pinned. PNG and JPEG file inputs are bounded to 12 MiB and 16 megapixels. First use may download dependencies and public ONNX model files; your image is decoded and classified locally on CPU. This is classification, not general question answering, image captioning, or OCR.
+
+## Local AI depth-relief mesh
+
+`/depth-relief "photo.png"` accepts PNG or JPEG and saves a GLB triangulated surface in `outputs/`. Pinned Depth Anything Small fp32 estimates relative depth on CPU. Use `/depth-relief --model v2 "photo.png"` to select Depth Anything V2 Small. Each GLB identifies the selected repository and revision. First use may download public model/runtime files; the input image is kept local. The GLB is a single UV-mapped photo relief with embedded colors, not 360° reconstruction and not metrically calibrated. Full 3D workflow support remains the separate `/3d` path.
+
+## Local AI sound labels
+
+`/label-audio "clip.wav"` returns the top sound labels from a pinned Audio Spectrogram Transformer on CPU. Use a local 16-bit PCM mono or stereo WAV, at most ten seconds and 4 MiB. The file is resampled to 16 kHz in memory and never uploaded. First use may download public runtime/model files. This predicts sound events, not spoken words.
+
+## Local semantic ranking
+
+`/similarity ["A cat sleeps on a couch.","A kitten naps on a sofa.","How do I change a tire?"]` ranks one to seven candidates using local CPU MiniLM sentence embeddings and cosine similarity. Use `/similarity --model multilingual ["The train leaves this morning.","El tren sale esta mañana."]` for the distinct multilingual model. Both model revisions are fixed. Each input is limited to 512 characters and model token limits apply. Scores range from -1 to 1, not probabilities or proof that the statements mean the same thing. First use may fetch public model files; input text is not uploaded.
+
+## Local English–Spanish translation
+
+`/translate en-es The train leaves at eight.` and `/translate es-en Necesito un vaso de agua.` translate short text up to 512 characters with two fixed OPUS-MT models on CPU. The first use of either direction may download its public model files. Text generation happens locally, and input is not sent to a provider. This is a two-direction preview, not broad language or translation quality certification.
