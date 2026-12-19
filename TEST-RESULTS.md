@@ -101,3 +101,9 @@ Both exact Linux CLIs ran `/transcribe --model base-en` on two synthetic flite W
 ## v0.10.111 live English Whisper Small.en
 
 Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite WAVs with pinned [Whisper Small.en q8](https://huggingface.co/Xenova/whisper-small.en/commit/fa16a75f5d91e83ecb6a2ccb690f14d91ef00ca4), returning “The blue bicycle is standing next to the red door.” and “Please open the window before the train arrives.” Both ONNX weights matched [published upstream LFS SHA-256 and sizes](https://huggingface.co/api/models/Xenova/whisper-small.en/revision/fa16a75f5d91e83ecb6a2ccb690f14d91ef00ca4?blobs=true) before the four runs. Current receipt: `tools/whisper-small-asr-smoke-evidence.json`. Earlier Tiny, Tiny.en, and Base.en remain selectable but were not live-rerun in this version. 38/38 tests each, parity 149 paths. This does not establish broader quality or language support. No weights, audio or node dependencies included.
+
+## v0.10.112 CPU Visual Q&A
+
+- Actual interactive CLI, Linux x64, Node 24.24.0, Transformers.js 3.7.2, pinned SmolVLM-256M-Instruct q8 CPU with one global image view. Both editions returned 'The square is red.' and 'Blue' to the same square-color question with different PNG fixtures, and 'The shape shown is a circle.' for the shape question.
+- All three ONNX files matched upstream LFS size/SHA-256. The full offline unit suite passed 41/41 in each edition. See `tools/smolvlm-vqa-smoke-evidence.json`.
+- One checkpoint and three synthetic fixtures, not wider visual accuracy or Windows validation. No fixtures, model files or dependencies bundled. The release hold remains.

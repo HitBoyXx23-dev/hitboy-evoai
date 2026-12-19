@@ -1,0 +1,42 @@
+{
+  "preview": "0.10.112",
+  "mode": "exact CLI local inference",
+  "verifiedNewCheckpoints": 1,
+  "repo": "HuggingFaceTB/SmolVLM-256M-Instruct",
+  "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+  "runtime": {
+    "node": "24.24.0",
+    "platform": "Linux x64",
+    "transformersJs": "3.7.2",
+    "device": "CPU",
+    "dtype": "q8",
+    "imageProcessing": "single global overview"
+  },
+  "fixtures": [
+    {
+      "description": "red square",
+      "sha256": "4794b33d295903bd5ec3531f5363f0cd9a884df55aed382820fa6f5492f2eaae",
+      "question": "What color is the square?",
+      "observedAnswerInBothEditions": "The square is red."
+    },
+    {
+      "description": "blue square",
+      "sha256": "eb457a758462d5281eaec1c1d954381ddbf123eb657645efe4af5eeb05995e7f",
+      "question": "What color is the square?",
+      "observedAnswerInBothEditions": "Blue"
+    },
+    {
+      "description": "green circle",
+      "sha256": "5f536afd869fdae2e4bd30773b72cd29b7db015a1afd37ccda872ae7f9c5e34f",
+      "question": "What shape is shown?",
+      "observedAnswerInBothEditions": "The shape shown is a circle."
+    }
+  ],
+  "integrityTool": "tools/verify-smolvlm-integrity.mjs",
+  "matchedThreeUpstreamOnnxHashes": true,
+  "limitations": [
+    "Current smoke is one checkpoint, three simple synthetic cases; not broad question accuracy",
+    "No Windows inference test",
+    "No claim of 21 working models per category"
+  ]
+}

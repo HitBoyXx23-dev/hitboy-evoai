@@ -139,3 +139,7 @@ Added distinct Whisper Base.en q8 for English with the cache integrity verifier.
 ## v0.10.111
 
 Added a fourth distinct upstream English ASR checkpoint, Whisper Small.en, pinned as `small-en`. Keep both Small.en ONNX hashes linked to the exact revision; no other language is enabled.
+
+## v0.10.112
+
+Added opt-in `/ask-image <local PNG or JPEG> <question>` via pinned local SmolVLM-256M-Instruct CPU q8. Keep the model revision and the three ONNX hashes linked; never substitute a text answer when local vision fails.

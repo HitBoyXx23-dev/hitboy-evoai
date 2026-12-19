@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.111. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.112. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -88,3 +88,7 @@ With Tesseract and its English language data already installed on PATH, run `/oc
 To select the distinct pinned English Base.en checkpoint, use `/transcribe --model base-en "clip.wav"`. After the public files are cached, `node tools/verify-whisper-base-integrity.mjs` checks both q8 ONNX weights against upstream byte lengths and SHA-256 digests. It checks the model files only, not transcription accuracy.
 
 Use `/transcribe --model small-en "clip.wav"` to select the pinned Small.en model, roughly 249 MB of ONNX weights, with higher CPU/memory requirements. It is not the default. Run `node tools/verify-whisper-small-integrity.mjs` after caching to compare the two Small.en model files to upstream SHA-256 and byte lengths. English only.
+
+## Local visual questions
+
+`/ask-image "photo.png" What color is the object?` runs the pinned SmolVLM-256M-Instruct q8 model on CPU. It accepts a local PNG or JPEG (up to 12 MiB and 16 megapixels), a plain-text question, and does not substitute a text model. First use may download public files (~260 MB for ONNX weights); the image and question stay on your machine. Use `node tools/verify-smolvlm-integrity.mjs` to compare the cached ONNX files against their published upstream hashes. It uses one global image view to bound CPU cost, so it may miss fine details. Answers can be wrong; this is not OCR or a general-accuracy guarantee.

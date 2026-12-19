@@ -1,0 +1,49 @@
+import {resolve} from 'node:path';
+import {runtime} from './auto-music.js';
+import {readOcrImage} from './local-ocr.js';
+
+export const vqaProfile=Object.freeze({
+ repo:'HuggingFaceTB/SmolVLM-256M-Instruct',
+ revision:'d039ab0d4b9311b617e8ffec1d06c8464364aeb3',
+});
+
+export function parseVqaRequest(input){
+ const pattern=/^("([^"\r\n]+)"|([^\s"]+))\s+(.+)$/s;
+ const match=pattern.exec(input.trim());
+ if(!match)throw Error('Usage: /ask-image <local PNG or JPEG> <question>; quote paths with spaces');
+ const name=match[2]??match[3], question=match[4].trim();
+ if(/^[a-z][a-z0-9+.-]*:\/\//i.test(name)||/^(?:[/\\]{2}|[a-z]+:.*(?:,|;))/i.test(name))throw Error('Image questions require a local file, not a URL or network path');
+ if(!question||question.length>1000||/<(?:\||image\b|fake_token_around_image\b)/i.test(question))throw Error('Use a plain-text question of 1 to 1000 characters');
+ return {name,question};
+}
+
+export async function askLocalImage(input,{signal,onProgress=console.log}={},{
+ readImage=readOcrImage,loadRuntime=runtime,
+}={}){
+ signal?.throwIfAborted();
+ const {name,question}=parseVqaRequest(input);
+ const bytes=await readImage(resolve(name));
+ signal?.throwIfAborted();
+ const {AutoProcessor,AutoModelForImageTextToText,RawImage,env}=await loadRuntime();
+ env.cacheDir=resolve('models','transformers');env.allowLocalModels=false;
+ const image=await RawImage.fromBlob(new Blob([bytes]));
+ signal?.throwIfAborted();
+ onProgress('Preparing local CPU visual question answering (first use may download public model files)...');
+ const opts={revision:vqaProfile.revision, progress_callback:e=>{if(e.status==='initiate')onProgress('Loading '+e.file);}};
+ const processor=await AutoProcessor.from_pretrained(vqaProfile.repo,opts);
+ signal?.throwIfAborted();
+ const model=await AutoModelForImageTextToText.from_pretrained(vqaProfile.repo,{...opts,device:'cpu',dtype:'q8',session_options:{intraOpNumThreads:2,interOpNumThreads:1}});
+ try{
+  signal?.throwIfAborted();
+  const prompt=processor.apply_chat_template([{role:'user',content:[{type:'image'},{type:'text',text:question}]}],{add_generation_prompt:true});
+  // A single global overview bounds CPU work and intentionally trades away fine detail.
+  const modelInputs=await processor(prompt,[image],{do_image_splitting:false});
+  signal?.throwIfAborted();
+  const generated=await model.generate({...modelInputs,max_new_tokens:64,do_sample:false});
+  signal?.throwIfAborted();
+  const ids=generated.slice(null,[modelInputs.input_ids.dims.at(-1),null]);
+  const [answer]=processor.batch_decode(ids,{skip_special_tokens:true});
+  if(typeof answer!=='string'||!answer.trim())throw Error('Local vision model returned no answer');
+  return answer.trim();
+ }finally{await model.dispose();}
+}
