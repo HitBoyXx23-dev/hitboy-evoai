@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.122 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
+HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.123 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
 
 ## Run
 
@@ -72,3 +72,13 @@ The files total about 4.3 GB and are checked against pinned sizes and SHA-256 ha
 ### Optional SmolVLM2 image questions
 
 `/ask-image --model smolvlm2 "photo.png" What color is the object?` selects the pinned [SmolVLM2-256M-Video-Instruct checkpoint](https://huggingface.co/HuggingFaceTB/SmolVLM2-256M-Video-Instruct/tree/95f00dd555fa20204e1b1839ad20e4f4da919e12) on CPU. EvoAI uses **one still local image** with this profile; the upstream checkpoint name does not mean EvoAI reads video or generates it here. First use may download approximately 260 MB of q8 model files. The question and image stay local. With no model flag, `/ask-image` keeps the original SmolVLM profile. Name the object and ask a specific question; a small model can misidentify details or shapes.
+
+### Optional offline Kokoro speech
+
+`/speech --model kokoro The blue bicycle is standing next to the red door.` uses the pinned Kokoro-82M v1.0 q8 CPU model with the stock `af_heart` voice. It writes 24 kHz mono PCM WAV. This explicit selection does not use a cloud service, download anything, or fall back to Windows speech. The unflagged `/speech` behavior is unchanged.
+
+1. Install the optional runtime into the project: `npm install --ignore-scripts --no-save --no-package-lock kokoro-js@1.2.1 @huggingface/transformers@3.7.2`.
+2. From the [pinned Kokoro model revision](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231), save `config.json`, `tokenizer.json`, `tokenizer_config.json`, and `onnx/model_quantized.onnx` to a local directory, keeping the `onnx/` subdirectory.
+3. Set `EVOAI_KOKORO_MODEL_DIR` to that absolute directory and restart EvoAI. The command verifies the model, metadata, and runtime-provided stock voice before generating speech.
+
+Linux CPU was tested on short English sentences. This profile does not take voice samples or imitate people. No model, voices, or runtime files are bundled with EvoAI.
