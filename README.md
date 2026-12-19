@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-Engine v0.10.119. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
+Engine v0.10.120. Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
 
 Run `run.bat` with Node.js 22+. No NSIS or manual Python installation.
 
@@ -139,3 +139,9 @@ The command checks the selected file's exact size and SHA-256, uses local CPU in
 `/draw-local --model segmind-tiny-sd a red apple on a white background` selects the separate Segmind Tiny-SD profile. Use the same trusted local CPU `EVOAI_SDXS_EXECUTABLE` as the existing draw profiles and set `EVOAI_SEGMIND_TINY_SD_MODEL` to the absolute path of the [pinned documented single-file conversion](https://huggingface.co/turingevo/tiny-sd-safetensors/blob/4764edaaba1ec50aa785f0589532bdc14391337f/segmind_tiny-sd.safetensors) (~1.06 GB). The publisher identifies [Segmind Tiny-SD](https://huggingface.co/segmind/tiny-sd/tree/67b0d28ff1c11ce1002b2ce6377f1c1eda02d779) as the source model. The tested artifact is the conversion, not the author's split checkpoint bundle. Follow the upstream CreativeML OpenRAIL-M terms; model files are not distributed by this preview.
 
 This path uses Euler ancestral, 20 steps, CFG 7, flash attention, seed 42 and 512×512 output. It checks the exact selected file size and SHA-256 and validates the produced PNG without running Python or downloading files during the command. DreamShaper remains the unflagged default and the SDXS-0.9 profile is unchanged. This is a narrow Linux CPU smoke test, not a claim that all prompts or platforms work.
+
+### Distil-Whisper large-v3
+
+`/transcribe --model distil-large-v3 "sample.wav"` selects another distinct [official distilled English checkpoint](https://huggingface.co/distil-whisper/distil-large-v3/tree/8d451f7dd78e428d06b6b2f4ee2b2b43f24932f5), using pinned q8 ONNX weights on CPU. Initial setup may fetch about 767 MB of model weights plus small tokenizer/config files; the PCM WAV stays local. It explicitly transcribes in English even though the export uses the multilingual Whisper token layout. Tiny.en remains the default. Use `node tools/verify-distil-whisper-integrity.mjs distil-large-v3` to verify populated cached weights.
+
+A bounded offline CPU Wan video pilot decoded real frames but did not produce a recognizable moving subject. It is not an exposed command or counted model in this preview. Narrow ASR and failed pilot evidence are under `tools/`; there is no video footage or model bundled.

@@ -154,3 +154,10 @@ Both exact Linux CLIs ran `/transcribe --model small-en` on two synthetic flite 
 - The exact HitBoy interactive CLI produced one red-apple PNG, and the exact Navuryx interactive CLI produced one blue-ocean PNG, each 512×512, using the pinned documented Segmind Tiny-SD conversion. The model file matched its published LFS size and SHA-256 and was read by the checksum-verified official native CPU binary. No pickle load.
 - Subject and color were visually checked, independently decoded, and measured; each output differed from historical SDXS DreamShaper and 0.9 outputs for the same prompts. Evidence: `tools/segmind-tiny-sd-cpu-smoke-evidence.json`.
 - 54/54 tests per edition. Settings were Euler ancestral, 20 steps, CFG 7, 512², flash attention, and seed 42. Default DreamShaper and SDXS-0.9 remain unchanged. No generated outputs, weights, or runtimes in source ZIPs. No Windows, benchmark, or v1.0 coverage claim.
+
+
+## v0.10.120 English offline ASR and Wan pilot
+
+- Distil-Whisper large-v3 q8 CPU: both exact interactive edition CLIs transcribed both original synthetic English PCM fixtures. Four real trials, 0% normalized word error and every phrase-specific anchor present. Network fetch was disabled during inference. Published ONNX digests and lengths matched the immutable checkpoint revision. See `tools/distil-large-v3-cpu-smoke-evidence.json`.
+- Bounded native Wan2.1 attempt: genuine 17 decoded frames at 256²/8fps and roughly 154 seconds wall, under 8 GiB RSS. It failed visual and motion validation: no recognizable moving car and no red centroid track. No video route or video model count was added. See `tools/wan21-cpu-pilot-failure.json`.
+- 55/55 tests in each edition. No source-included models, runtime binaries, WAVs, frames or footage, and no Windows, broad speech quality, or v1.0 claim.

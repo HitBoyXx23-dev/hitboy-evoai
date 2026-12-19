@@ -1,0 +1,147 @@
+{
+  "preview": "0.10.120",
+  "status": "failed quality gate, not shipped, not counted",
+  "checkpointsVerifiedAsWorking": 0,
+  "runtime": {
+    "name": "official stable-diffusion.cpp CPU archive",
+    "revision": "da36a8e152bca4e6fcf10a9c11af5445082b1067",
+    "archiveSha256": "0e3b4078ea75fc76d6cfb315d96a1501c806b3a85601488d9a1207a1afacbcb1",
+    "binarySha256": "3c439399201c945a78690fec8e36f65f15daeaeb1bf5e3b6e61599a90c249d70"
+  },
+  "weightsPinnedAndMatched": [
+    {
+      "repo": "samuelchristlie/Wan2.1-T2V-1.3B-GGUF",
+      "rev": "5a512b15fc35d1b67a074cfe55a591be9e9ef9b5",
+      "file": "Wan2.1-T2V-1.3B-Q4_K_M.gguf",
+      "bytes": 982716640,
+      "sha256": "1e22a68152e6c4432524c61c78185efa35e6b305483ceb5fe238b2d51964cea7"
+    },
+    {
+      "repo": "city96/umt5-xxl-encoder-gguf",
+      "rev": "db97465c7a8802499269bbeba8e001281a206d35",
+      "file": "umt5-xxl-encoder-Q3_K_M.gguf",
+      "bytes": 3055097696,
+      "sha256": "b7e2ca4c493c9d51fa951005e8ceba2f4b6b6877cfb4c36a8955c6cd68a1dba7"
+    },
+    {
+      "repo": "Comfy-Org/Wan-2.1",
+      "rev": "8b96ba84321ae30862bd32cd3b527ffd4630fa42",
+      "file": "split_files/vae/wan_2.1_vae.safetensors",
+      "bytes": 253815318,
+      "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b"
+    }
+  ],
+  "settings": {
+    "steps": 6,
+    "cfg": 6,
+    "sampler": "euler",
+    "flowShift": 3,
+    "frames": 17,
+    "fps": 8,
+    "dimensions": [
+      256,
+      256
+    ],
+    "threads": 6,
+    "seed": 42,
+    "vaeTiling": true,
+    "mmap": true,
+    "cpuOnly": true
+  },
+  "scope": "One direct native CPU pilot; never an end-to-end product CLI success.",
+  "resources": {
+    "returnCode": 0,
+    "reason": null,
+    "wallSeconds": 153.55,
+    "peakRssKiB": 3657036,
+    "outputExists": true,
+    "bytes": 75314
+  },
+  "frameDecode": {
+    "codec": "mjpeg",
+    "frames": 17,
+    "dimensions": [
+      256,
+      256
+    ],
+    "fps": "8/1",
+    "sha256": "f42b4af4bebfa423463150803d12c8d6baf3b22d8e6f68d06bf050ce5a8f4196",
+    "uniqueFrameCount": 17,
+    "medianConsecutiveMad": 1.3582789103190103,
+    "redMasks": [
+      [
+        413,
+        132.99031476997578
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ],
+      [
+        0,
+        null
+      ]
+    ],
+    "redCentroidShiftPx": null,
+    "motionGate": false,
+    "note": "Quantitative rough threshold only; independent visual review must confirm a recognisable car, real translation and no major flicker."
+  },
+  "manualObservation": "No recognisable car. Distorted first frame transitions to mostly pale, visually static frames. Unique frame hashes alone are not proof of usable motion.",
+  "action": "No video adapter, sample, weights or runtime included. No model counted or Windows result claimed."
+}

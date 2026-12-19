@@ -1,0 +1,111 @@
+{
+  "preview": "0.10.120",
+  "checkpoint": "distil-whisper/distil-large-v3",
+  "revision": "8d451f7dd78e428d06b6b2f4ee2b2b43f24932f5",
+  "officialWeightIntegrity": {
+    "profile": "distil-large-v3",
+    "repo": "distil-whisper/distil-large-v3",
+    "revision": "8d451f7dd78e428d06b6b2f4ee2b2b43f24932f5",
+    "integrity": "matched-upstream-lfs-sha256",
+    "files": [
+      {
+        "file": "onnx/encoder_model_quantized.onnx",
+        "bytes": 645219804,
+        "sha256": "a31efd268a09c46df913d4ca4e3799b02b44aecabe945341d821a619bc652437"
+      },
+      {
+        "file": "onnx/decoder_model_merged_quantized.onnx",
+        "bytes": 121582015,
+        "sha256": "331a5e594c500cb8305865105e20ad5291eaecc52595b2b0ffe75949454151e8"
+      }
+    ]
+  },
+  "newVerifiedCheckpointCount": 1,
+  "exactCli": "/transcribe --model distil-large-v3 <local WAV>",
+  "runtime": "Linux x64 CPU, Node 24.24.0, Transformers.js 3.7.2 q8",
+  "networkControl": "Rejected every fetch call during actual inference; earlier public model provisioning separate",
+  "scoring": "Normalized case/punctuation, per fixture maximum 20% word error and required anchor words; actual four word errors 0",
+  "cases": [
+    {
+      "edition": "open",
+      "filename": "bicycle.wav",
+      "reference": "The blue bicycle is standing next to the red door.",
+      "anchors": [
+        "blue",
+        "bicycle",
+        "red",
+        "door"
+      ],
+      "output": "The blue bicycle is standing next to the red door.",
+      "wordErrors": 0,
+      "referenceWordCount": 10,
+      "wer": 0
+    },
+    {
+      "edition": "open",
+      "filename": "window.wav",
+      "reference": "Please open the window before the train arrives.",
+      "anchors": [
+        "open",
+        "window",
+        "train",
+        "arrives"
+      ],
+      "output": "Please open the window before the train arrives.",
+      "wordErrors": 0,
+      "referenceWordCount": 8,
+      "wer": 0
+    },
+    {
+      "edition": "private",
+      "filename": "bicycle.wav",
+      "reference": "The blue bicycle is standing next to the red door.",
+      "anchors": [
+        "blue",
+        "bicycle",
+        "red",
+        "door"
+      ],
+      "output": "The blue bicycle is standing next to the red door.",
+      "wordErrors": 0,
+      "referenceWordCount": 10,
+      "wer": 0
+    },
+    {
+      "edition": "private",
+      "filename": "window.wav",
+      "reference": "Please open the window before the train arrives.",
+      "anchors": [
+        "open",
+        "window",
+        "train",
+        "arrives"
+      ],
+      "output": "Please open the window before the train arrives.",
+      "wordErrors": 0,
+      "referenceWordCount": 8,
+      "wer": 0
+    }
+  ],
+  "fixtures": {
+    "bicycle.wav": {
+      "sha256": "019af329737d870b1472850d7141b9ca2965ded9f073f6dc62fb2c1baf408164",
+      "voice": "slt",
+      "durationSeconds": 3.02,
+      "rate": 16000,
+      "bits": 16,
+      "channels": 1,
+      "source": "local FFmpeg/libflite"
+    },
+    "window.wav": {
+      "sha256": "b32503cdeae40abc3857d05c5c037e4abd1ce77c10d2958f10abd3b1184eee22",
+      "voice": "awb",
+      "durationSeconds": 2.7,
+      "rate": 16000,
+      "bits": 16,
+      "channels": 1,
+      "source": "local FFmpeg/libflite"
+    }
+  },
+  "limits": "Two short synthetic English sentences per edition; no long-form, Windows, or broad accuracy claim. No audio/weights bundled."
+}

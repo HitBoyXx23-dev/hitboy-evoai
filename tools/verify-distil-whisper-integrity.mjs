@@ -5,6 +5,10 @@ import {resolve} from 'node:path';
 import {whisperProfiles} from '../src-nodejs/auto-transcribe.js';
 
 const assets={
+ 'distil-large-v3':[
+  ['onnx/encoder_model_quantized.onnx',645219804,'a31efd268a09c46df913d4ca4e3799b02b44aecabe945341d821a619bc652437'],
+  ['onnx/decoder_model_merged_quantized.onnx',121582015,'331a5e594c500cb8305865105e20ad5291eaecc52595b2b0ffe75949454151e8'],
+ ],
  'distil-small-en':[
   ['onnx/encoder_model_quantized.onnx',92324820,'3b5945b90be2ae313f688f5f8b2ccc28626961a423adcc1dabc0c3c5dcdaac99'],
   ['onnx/decoder_model_merged_quantized.onnx',79750697,'c9b2f6ad89dfded7c52f2744accb15a413c425ba339ca560fd88d1c6187d6b43'],

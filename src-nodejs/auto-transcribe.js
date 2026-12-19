@@ -11,6 +11,7 @@ export function decodePcmWav(b){
  for(let i=0;i<out.length;i++){const x=i*rate/16000,a=Math.floor(x),f=x-a;out[i]=sample(a)*(1-f)+sample(Math.min(a+1,frames-1))*f;}return out;
 }
 export const whisperProfiles=Object.freeze({
+ 'distil-large-v3':Object.freeze({repo:'distil-whisper/distil-large-v3',revision:'8d451f7dd78e428d06b6b2f4ee2b2b43f24932f5'}),
  'distil-small-en':Object.freeze({repo:'distil-whisper/distil-small.en',revision:'c1b11b580a9dffee27951799c52d2a652c5f51cb'}),
  'distil-medium-en':Object.freeze({repo:'distil-whisper/distil-medium.en',revision:'6e61418885eaf4d5cc9f64e508e80ac5b4c052b7'}),
  'small-en':Object.freeze({repo:'Xenova/whisper-small.en',revision:'fa16a75f5d91e83ecb6a2ccb690f14d91ef00ca4'}),
@@ -19,7 +20,7 @@ export const whisperProfiles=Object.freeze({
  tiny:Object.freeze({repo:'Xenova/whisper-tiny',revision:'5332fcc35e32a33b86612b9a57a89be7906102b1'})
 });
 export function parseWhisperRequest(line){
- const usage='Use /transcribe [--model tiny-en|tiny|base-en|small-en|distil-small-en|distil-medium-en] [--language en] <local WAV>';
+ const usage='Use /transcribe [--model tiny-en|tiny|base-en|small-en|distil-small-en|distil-medium-en|distil-large-v3] [--language en] <local WAV>';
  let input=line.trim(),model='tiny-en',language='en';const selected=new Set();
  while(input.startsWith('--')){
   const option=/^--(model|language)\s+(\S+)\s+(.+)$/s.exec(input);
@@ -55,7 +56,7 @@ export async function autoTranscribe(line,{signal,onProgress=console.log}={},
   signal?.throwIfAborted();
   // This English-only official export supplies multilingual-style defaults.
   // Clear them per call; leave its pinned cache and sibling model options untouched.
-  const selection=model==='tiny'?{language,task:'transcribe'}:model==='distil-small-en'?{language:null,task:null}:{};
+  const selection=(model==='tiny'||model==='distil-large-v3')?{language,task:'transcribe'}:model==='distil-small-en'?{language:null,task:null}:{};
   const options={chunk_length_s:30,stride_length_s:5,...selection};
   const result=await encoder(audio,options);signal?.throwIfAborted();
   if(typeof result?.text!=='string')throw Error('Invalid transcription');

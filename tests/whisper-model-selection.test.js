@@ -44,3 +44,18 @@ test('Distil-Whisper routes distinct official q8 CPU checkpoints; only small.en 
  assert.equal(parseWhisperRequest('sample.wav').model,'tiny-en');
  assert.throws(()=>parseWhisperRequest('--language es --model distil-small-en sample.wav'),/Only English/);
 });
+
+test('Distil-large-v3 selects its separate official CPU q8 checkpoint and English transcription only',async()=>{
+ const loadRuntime=async()=>({env:{},pipeline:async(task,repo,opts)=>{
+  assert.equal(task,'automatic-speech-recognition');
+  assert.equal(repo,'distil-whisper/distil-large-v3');
+  assert.equal(opts.revision,'8d451f7dd78e428d06b6b2f4ee2b2b43f24932f5');
+  assert.equal(opts.device,'cpu');
+  assert.equal(opts.dtype,'q8');
+  const run=async(_,config)=>{assert.equal(config.language,'en');assert.equal(config.task,'transcribe');return {text:'fixture'};};
+  run.dispose=async()=>{};return run;
+ }});
+ assert.equal(await autoTranscribe('--model distil-large-v3 fixture.wav',{onProgress:()=>{}},{loadRuntime,readAudio:async()=>new Float32Array(8)}),'fixture');
+ assert.throws(()=>parseWhisperRequest('--language es --model distil-large-v3 fixture.wav'),/Only English/);
+ assert.equal(parseWhisperRequest('fixture.wav').model,'tiny-en');
+});

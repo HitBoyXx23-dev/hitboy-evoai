@@ -172,3 +172,7 @@ Added explicit optional `/draw-local --model sdxs-09 <prompt>`, through the same
 ## v0.10.119
 
 Added optional `/draw-local --model segmind-tiny-sd <prompt>`, using a pinned documented single-file safetensors conversion and its distinct native sampler profile. Do not reuse either SDXS weight/path, force Python onto the app, or redistribute weights. The published conversion names Segmind Tiny-SD as its base; the author's listed revision is reference provenance, not an assertion that the converter pinned that precise author revision.
+
+## v0.10.120
+
+Added independently pinned official Distil-Whisper large-v3 q8 as a separate English local PCM transcription option. Default stays Tiny.en. A Wan2.1 CPU pilot wrote actual frames but failed visual/motion validation; no Wan command, model coverage or sample is shipped.
