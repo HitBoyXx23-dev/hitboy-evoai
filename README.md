@@ -1,6 +1,6 @@
 # HitBoy EvoAI
 
-HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.124 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
+HitBoy EvoAI is a local AI CLI for chat, coding, images, audio and 3D. **v0.10.125 is a preview.** Models and optional media runtimes are installed separately; not every backend or platform has been verified.
 
 ## Run
 
@@ -92,3 +92,13 @@ Linux CPU was tested on short English sentences. This profile does not take voic
 - Restart EvoAI. Use one short line of English text. The trusted native program receives text via local process arguments, so it may be visible to local process inspection. Windows and broader speech quality were not verified.
 
 See the [maintainer's VITS LJSpeech instructions](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html) and the model card for provenance and terms. No runtime, weights, lexicon, or audio is bundled here.
+
+### Optional offline Matcha LJSpeech
+
+`/speech --model matcha-ljs The blue bicycle is standing next to the red door.` uses the Icefall-trained Matcha acoustic model with a separate Vocos vocoder. It writes 22.05 kHz mono 16-bit PCM WAV under `outputs/`, without downloading files, using voice samples, or falling back to another speech system.
+
+- Set `EVOAI_MATCHA_EXECUTABLE` to the absolute path of the trusted `sherpa-onnx-offline-tts` CPU executable from the official [Sherpa-ONNX v1.13.8 Linux x64 shared release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8). Keep its libraries in place. Sherpa 2.x removed eSpeak and is not compatible with this setup.
+- Set `EVOAI_MATCHA_MODEL_DIR` to an absolute directory containing `model-steps-3.onnx`, `tokens.txt`, and the complete `espeak-ng-data/` tree from the [pinned Matcha revision](https://huggingface.co/csukuangfj/matcha-icefall-en_US-ljspeech/tree/121fbd19569d54f22612e53d7c90d7ccc8fc4ba8). The newer upstream acoustic export has different bytes and will not pass the pin.
+- Put [the pinned `vocos-22khz-univ.onnx`](https://huggingface.co/k2-fsa/sherpa-onnx-models/blob/ee2b68f7463ba647b1d0585a3cddd725473cc40f/vocoder-models/vocos-22khz-univ.onnx) in that same directory. EvoAI verifies the acoustic model, vocoder, tokens and phonemizer tree. Restart EvoAI after setting the paths.
+
+Only short English sentences on Linux CPU were tested. The trusted native CLI receives text via local process arguments, so it may be visible to local process inspection. The Kokoro, VITS, Piper and unflagged speech paths are unchanged. See the [maintainer’s Matcha documentation](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/matcha.html) for model provenance. Weights, runtime, and generated audio are not bundled.
