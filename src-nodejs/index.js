@@ -1,3 +1,5 @@
+import {installPinned} from './install-pinned.js';
+import {readProviders,providerRouter} from "./provider-router.js";
 import {autoLanguageRouter,autoProfiles,inferLanguageRole} from './auto-language.js';
 import {speakMatchaLjs} from './local-matcha-ljs.js';
 import {speakVitsLjs} from './local-vits-ljs.js';
@@ -46,6 +48,7 @@ function getRuntime(){
  })().catch(e=>{runtime=undefined;throw e;});
  return runtime;
 }
+const providerConfig=await readProviders();
 const rl=createInterface({input:process.stdin,output:process.stdout});
 let controller,thinking=false;
 const pool=runtimePool(async asset=>{
@@ -69,13 +72,29 @@ async function run(asset,prompt,options){
   }finally{sequence.dispose();}
  }catch(e){await pool.close();throw e;}
 }
-const router=autoLanguageRouter({
+const localRouter=autoLanguageRouter({
+ installMissing:async(p,signal)=>{
+  if(process.env.EVOAI_AUTO_DOWNLOAD==='0'||process.env[p.variable])return false;
+  console.error('Downloading only '+p.id+' ('+Math.ceil(p.bytes/1e6)+' MB) from pinned Hugging Face source. Set EVOAI_AUTO_DOWNLOAD=0 for offline use.');
+  let shown=0;
+  await installPinned(p,{signal,onProgress:(n,total)=>{
+   const step=Math.floor(n*4/total);
+   if(step>shown){shown=step;console.error('Model download '+Math.floor(n*100/total)+'%');}
+  }});
+  return true;
+ },
  generate:(asset,q,o)=>generateVisible((selected,text,options)=>run(selected,text,options),asset,q,o),
  onSelected:r=>console.log('Automatic '+r.kind+' model: '+r.selected+(r.attempts.length?' (after '+r.attempts.map(x=>x.id+': '+x.state).join(', ')+')':'')),
 });
+const router=providerConfig.models.length?providerRouter({config:providerConfig,local:localRouter,onSelected:r=>console.log("Automatic "+r.kind+" model: "+r.selected+(r.synthesized?" (collaboration: "+r.contributors.join(", ")+")":""))}):localRouter;
 const engine={async prompt(q,{kind=inferLanguageRole(q),...o}={}){return router.prompt(kind,q,o);}};
 const chat=conversation(engine);
 const omni=omniEngine({...mediaResources(await configuredMedia(),()=>pool.close()),text:(q,o)=>router.prompt('text',q,o),coding:(q,o)=>router.prompt('coding',q,o)});
+if(process.argv[2]==="--prompt"){
+ const question=process.argv.slice(3).join(" ");
+ try{if(!question.trim())throw Error("Usage: npm start -- --prompt <request>");const result=await engine.prompt(question,{kind:inferLanguageRole(question),maxTokens:cfg.maxTokens});console.log(result);}
+ catch(e){console.error(e.message);process.exitCode=1;}finally{try{await pool.close();}finally{rl.close();}}
+}else{
 rl.on('SIGINT',()=>controller?controller.abort():rl.close());
 console.log('HitBoy EvoAI v'+VERSION+' | Automatic Model Routing | /help /think /fast /status /new /exit');
 try{while(true){let q;try{q=await rl.question('You > ');}catch{break;}if(q==='/exit')break;if(!q.trim())continue;
@@ -112,5 +131,7 @@ try{while(true){let q;try{q=await rl.question('You > ');}catch{break;}if(q==='/e
  if(q==='/think'||q==='/fast'){thinking=q==='/think';continue;}if(q==='/help'){console.log('/help /think /fast /status /models /new /exit /code <task> /video <prompt> /speech --model kokoro|vits-ljs|matcha-ljs <text> /3d [--model ID] <input> /ocr <image.png|image.jpg> /label-image [--model vit|mobilenet] <image> /caption-image <image> /ask-image [--model smolvlm|smolvlm2] <image> <question> /draw-local [--model dreamshaper|sdxs-09|segmind-tiny-sd] <prompt> /speak-local <text> /shape-local <text> /shape-image <local PNG/JPEG> /depth-relief [--model v1|v2] [--solid] <image> /label-audio <audio.wav> /similarity [--model minilm|multilingual] [query,candidate,...] /translate en-es|es-en|en-fr <text> /transcribe [--model tiny-en|tiny|base-en|small-en|distil-small-en|distil-medium-en|distil-large-v3] [--language en] <wav>');continue;}if(q==='/reset'||q==='/new'){chat.reset();console.log('Conversation cleared.');continue;}
  const identity=identityAnswer(q);if(identity){console.log(identity);chat.record(q,identity);continue;}
  if(/^(like which|which models|what model are you|what models do you use)[?.!]*$/i.test(q.trim())){console.table(router.status().profiles);continue;}
- controller=new AbortController();try{if(q.startsWith('/agent ')){await agentTurn(engine,q.slice(7),rl,controller.signal);}else{await chat.prompt(q,{kind:inferLanguageRole(q),signal:controller.signal,maxTokens:thinking?Math.max(768,cfg.maxTokens):cfg.maxTokens,temperature:0.6,onTextChunk:c=>process.stdout.write(c)});console.log();}}catch(e){console.error(e.message);}finally{controller=undefined;}
+ controller=new AbortController();try{if(q.startsWith('/agent ')){await agentTurn(engine,q.slice(7),rl,controller.signal);}else{await chat.prompt(q,{kind:inferLanguageRole(q),collaborate:thinking?true:undefined,signal:controller.signal,maxTokens:thinking?Math.max(768,cfg.maxTokens):cfg.maxTokens,temperature:0.6,onTextChunk:c=>process.stdout.write(c)});console.log();}}catch(e){console.error(e.message);}finally{controller=undefined;}
 }}finally{try{await pool.close();}finally{rl.close();}}
+
+}

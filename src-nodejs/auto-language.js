@@ -41,7 +41,7 @@ export function inferLanguageRole(input){
  const actions=/\b(?:write|implement|create|generate|fix|debug|refactor|rewrite|port|test|show|explain|review)\b/i;
  return /^(?:code|debug|refactor)\b/i.test(text)||(/^```/.test(text))||(actions.test(text)&&code.test(text))?'coding':'text';
 }
-export function autoLanguageRouter({profiles=autoProfiles,prepare=createLocalAssetVerifier(),generate,onSelected=()=>{}}){
+export function autoLanguageRouter({profiles=autoProfiles,prepare=createLocalAssetVerifier(),generate,installMissing,onSelected=()=>{}}){
  let last=null;
  const readiness=new Map();
  function status(){
@@ -50,11 +50,22 @@ export function autoLanguageRouter({profiles=autoProfiles,prepare=createLocalAss
   }))};
  }
  async function prompt(kind,question,options={}){
-  const {signal,onTextChunk,...opts}=options;
+  const {signal,onTextChunk,collaborate,...opts}=options;
   signal?.throwIfAborted();
   if(!['text','coding'].includes(kind)||typeof question!=='string'||!question.trim())throw Error('Text or coding request required');
   const candidates=profiles.filter(p=>p.roles.includes(kind)),attempts=[];
   last={kind,selected:null,attempts};
+  let downloadable;
+  const tryGenerate=async (p,asset)=>{
+   signal?.throwIfAborted();
+   readiness.set(p.id,'exact local weight verified');
+   let answer;
+   try{answer=await generate(asset,question,{...opts,signal});if(!answer?.trim())throw Error('Empty local answer');}
+   catch(e){signal?.throwIfAborted();const state='local generation failed';readiness.set(p.id,state);attempts.push({id:p.id,state});return null;}
+   signal?.throwIfAborted();readiness.set(p.id,'generated in this session');
+   last={kind,selected:p.id,repo:p.repo,revision:p.revision,sha256:p.sha256,attempts};
+   onSelected(last);onTextChunk?.(answer);return answer;
+  };
   for(const p of candidates){
    signal?.throwIfAborted();
    let asset;
@@ -62,27 +73,23 @@ export function autoLanguageRouter({profiles=autoProfiles,prepare=createLocalAss
    catch(e){
     signal?.throwIfAborted();
     const reason=e.code==='ENOENT'?'missing':e.message==='size or file type mismatch'||e.message==='pinned file SHA-256 or identity mismatch'?'weight failed verification':'local weight unavailable';
+    if(reason==='missing')downloadable??=p;
     readiness.set(p.id,reason);
     attempts.push({id:p.id,state:reason});
     continue;
    }
-   readiness.set(p.id,'exact local weight verified');
-   let answer;
-   try{answer=await generate(asset,question,{...opts,signal});if(!answer?.trim())throw Error('Empty local answer');}
-   catch(e){
-    signal?.throwIfAborted();
-    const state='local generation failed';
-    readiness.set(p.id,state);attempts.push({id:p.id,state});
-    continue;
-   }
-   signal?.throwIfAborted();
-   readiness.set(p.id,'generated in this session');
-   last={kind,selected:p.id,repo:p.repo,revision:p.revision,sha256:p.sha256,attempts};
-   onSelected(last);onTextChunk?.(answer);
-   return answer;
+   const answer=await tryGenerate(p,asset);if(answer!==null)return answer;
+  }
+  if(installMissing&&downloadable){
+   const p=downloadable;
+   try{
+    if(await installMissing(p,signal)){
+     const answer=await tryGenerate(p,await prepare(p,signal));if(answer!==null)return answer;
+    }
+   }catch(e){signal?.throwIfAborted();const state='automatic install failed: '+e.message;readiness.set(p.id,state);attempts.push({id:p.id,state});}
   }
   const setup=candidates.map(p=>p.filename+' ('+p.variable+')').join(' or ');
-  throw Error('No verified local '+kind+' model could answer. '+attempts.map(x=>x.id+': '+x.state).join('; ')+'. Add the pinned '+setup+' in models/ or set its absolute path. Install the Node runtime dependencies with npm ci before going offline. See README.md.');
+  throw Error('No verified local '+kind+' model could answer. '+attempts.map(x=>x.id+': '+x.state).join('; ')+'. Add the pinned '+setup+' in models/ or set its absolute path. Use npm run models:install -- '+kind+' --accept-download to provision manually, or restart with automatic downloads enabled. See README.md.');
  }
  return {prompt,status};
 }

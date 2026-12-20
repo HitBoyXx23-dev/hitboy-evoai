@@ -8,3 +8,8 @@ media-backends.json
 .env
 .env.*
 benchmark-*.json
+
+providers.json
+
+models/
+outputs/
