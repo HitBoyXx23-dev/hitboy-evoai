@@ -1,6 +1,7 @@
-import {installPinned} from './install-pinned.js';
+import {largeProfiles,chooseLarge,calibrate} from './quality.js';
+import {autoPrepareLanguage} from "./auto-provision.js";
 import {readProviders,providerRouter} from "./provider-router.js";
-import {autoLanguageRouter,autoProfiles,inferLanguageRole} from './auto-language.js';
+import {autoLanguageRouter,createLocalAssetVerifier,inferLanguageRole} from './auto-language.js';
 import {speakMatchaLjs} from './local-matcha-ljs.js';
 import {speakVitsLjs} from './local-vits-ljs.js';
 import {pinnedKokoroSpeech} from './local-kokoro.js';
@@ -36,9 +37,10 @@ import {memoryPlan} from './memory.js';
 import {runtimePool} from './runtime-pool.js';
 import {conversation} from './conversation.js';
 const cfg=config();
-const models=autoProfiles.map(p=>({id:p.id,repo:p.repo,tasks:p.roles}));
+const scores=await readFile("quality-scores.json","utf8").then(JSON.parse).catch(e=>{if(e.code!=="ENOENT")throw e;return {};});
+const models=largeProfiles.map(p=>({id:p.id,repo:p.repo,tasks:p.roles}));
 let llamaBackend='not loaded',runtime;
-const getLanguageAPI=languageDependency({install:async()=>{throw Error('Install the existing Node dependencies with npm ci before using language routing.');}});
+const getLanguageAPI=languageDependency();
 function getRuntime(){
  if(!runtime)runtime=(async()=>{
   const api=await getLanguageAPI();
@@ -73,26 +75,26 @@ async function run(asset,prompt,options){
  }catch(e){await pool.close();throw e;}
 }
 const localRouter=autoLanguageRouter({
- installMissing:async(p,signal)=>{
-  if(process.env.EVOAI_AUTO_DOWNLOAD==='0'||process.env[p.variable])return false;
-  console.error('Downloading only '+p.id+' ('+Math.ceil(p.bytes/1e6)+' MB) from pinned Hugging Face source. Set EVOAI_AUTO_DOWNLOAD=0 for offline use.');
-  let shown=0;
-  await installPinned(p,{signal,onProgress:(n,total)=>{
-   const step=Math.floor(n*4/total);
-   if(step>shown){shown=step;console.error('Model download '+Math.floor(n*100/total)+'%');}
-  }});
-  return true;
- },
+ prepare:autoPrepareLanguage(),
+ profiles:largeProfiles,choose:(kind,q)=>chooseLarge(kind,q,{scores}),autoCollaborate:false,
  generate:(asset,q,o)=>generateVisible((selected,text,options)=>run(selected,text,options),asset,q,o),
- onSelected:r=>console.log('Automatic '+r.kind+' model: '+r.selected+(r.attempts.length?' (after '+r.attempts.map(x=>x.id+': '+x.state).join(', ')+')':'')),
+ onSelected:r=>console.log('Automatic '+r.kind+' model: '+r.selected+(r.synthesized?' (collaboration: '+r.contributors.join(', ')+')':'')+(r.attempts.length?' (after '+r.attempts.map(x=>x.id+': '+x.state).join(', ')+')':'')),
 });
 const router=providerConfig.models.length?providerRouter({config:providerConfig,local:localRouter,onSelected:r=>console.log("Automatic "+r.kind+" model: "+r.selected+(r.synthesized?" (collaboration: "+r.contributors.join(", ")+")":""))}):localRouter;
 const engine={async prompt(q,{kind=inferLanguageRole(q),...o}={}){return router.prompt(kind,q,o);}};
 const chat=conversation(engine);
 const omni=omniEngine({...mediaResources(await configuredMedia(),()=>pool.close()),text:(q,o)=>router.prompt('text',q,o),coding:(q,o)=>router.prompt('coding',q,o)});
+if(process.argv[2]==='--calibrate'){
+ try{
+  const kind=process.argv[3],cases=JSON.parse(await readFile(process.argv[4],'utf8'));
+  scores[kind]=await calibrate(kind,cases,{verify:createLocalAssetVerifier(),generate:run,close:()=>pool.close()});
+  await writeFile('quality-scores.json',JSON.stringify(scores,null,2));
+  console.table(scores[kind]);
+ }catch(e){console.error(e.message);process.exitCode=1;}finally{rl.close();}
+}else
 if(process.argv[2]==="--prompt"){
  const question=process.argv.slice(3).join(" ");
- try{if(!question.trim())throw Error("Usage: npm start -- --prompt <request>");const result=await engine.prompt(question,{kind:inferLanguageRole(question),maxTokens:cfg.maxTokens});console.log(result);}
+ try{if(!question.trim())throw Error("Usage: npm start -- --prompt <request>");const request=inferRequest(question);const result=request?await omni.run(request.area,request.prompt,{device:cfg.device}):await engine.prompt(question.replace(/^\/text\s+|^\/code\s+/,""),{kind:question.startsWith("/code ")?"coding":question.startsWith("/text ")?"text":inferLanguageRole(question),maxTokens:cfg.maxTokens});console.log(result);}
  catch(e){console.error(e.message);process.exitCode=1;}finally{try{await pool.close();}finally{rl.close();}}
 }else{
 rl.on('SIGINT',()=>controller?controller.abort():rl.close());
@@ -107,6 +109,7 @@ try{while(true){let q;try{q=await rl.question('You > ');}catch{break;}if(q==='/e
  const inferred=inferRequest(q);if(inferred){console.log('Routing to '+inferred.area+' backend; preparing assets if needed...');q='/'+inferred.area+' '+inferred.prompt;}
  if(/^\/3d(\s|$)/.test(q)){controller=new AbortController();try{const {model,input}=parse3DRequest(q.trim().split(/\s+/).slice(1));const result=await omni.run('3d',input,{model,signal:controller.signal,device:cfg.device});console.log('3D output: '+result);}catch(e){console.error('3D request failed: '+e.message);}finally{controller=undefined;}continue;}
 
+ if(q.startsWith('/text ')){controller=new AbortController();try{const answer=await omni.run('text',q.slice(6),{signal:controller.signal,maxTokens:cfg.maxTokens});console.log(answer);chat.record(q,answer);}catch(e){console.error(e.message);}finally{controller=undefined;}continue;}
  if(q.startsWith('/code ')){controller=new AbortController();try{const answer=await omni.run('coding',q.slice(6),{signal:controller.signal,maxTokens:cfg.maxTokens});console.log(answer);chat.record(q,answer);}catch(e){console.error(e.message);}finally{controller=undefined;}continue;}
  if(/^\/depth-relief(\s|$)/.test(q)){controller=new AbortController();try{const {model,input,solid}=parseDepthReliefRequest(q.slice(13));const path=await omni.run('depth-relief',input,{model,solid,signal:controller.signal});console.log('Depth relief GLB: '+path);}catch(e){console.error('Depth relief failed: '+e.message);}finally{controller=undefined;}continue;}
  if(/^\/translate(\s|$)/.test(q)){controller=new AbortController();try{const text=await omni.run('translate',q.slice(10).trim(),{signal:controller.signal});console.log('Local translation: '+text);}catch(e){console.error('Translation failed: '+e.message);}finally{controller=undefined;}continue;}

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "qwen25-general32",
+    "roles": [
+      "text"
+    ],
+    "repo": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+    "revision": "2116cbb385b8ce3a4d28cf3bf1cd2039a55821a6",
+    "filename": "Qwen2.5-32B-Instruct-Q4_K_M.gguf",
+    "bytes": 19851336576,
+    "sha256": "2e5f6daea180dbc59f65a40641e94d3973b5dbaa32b3c0acf54647fa874e519e",
+    "variable": "EVOAI_GENERAL32_GGUF"
+  },
+  {
+    "id": "qwen25-general72",
+    "roles": [
+      "coding",
+      "text"
+    ],
+    "repo": "bartowski/Qwen2.5-72B-Instruct-GGUF",
+    "revision": "d43fd973131bce821f41e2df3c78c6fe15c5627a",
+    "filename": "Qwen2.5-72B-Instruct-Q4_K_M.gguf",
+    "bytes": 47415715488,
+    "sha256": "e4c8fad16946be8cf0bbf67eb8f4e18fc7415a5a6d2854b4cda453edb4082545",
+    "variable": "EVOAI_GENERAL72_GGUF"
+  },
+  {
+    "id": "qwen25-coder32",
+    "roles": [
+      "coding"
+    ],
+    "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+    "revision": "40b525506a4f98ed425882fa6dfc90cc8139065e",
+    "filename": "Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf",
+    "bytes": 19851336672,
+    "sha256": "8e2fd78ff55e7cdf577fda257bac2776feb7d73d922613caf35468073807e815",
+    "variable": "EVOAI_CODER32_GGUF"
+  }
+]

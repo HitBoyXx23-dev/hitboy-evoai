@@ -1,4 +1,3 @@
-import {installPinned} from './install-pinned.js';
 import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {createReadStream,constants} from 'node:fs';
@@ -13,15 +12,8 @@ const pins=[
 ];
 const keys=['EVOAI_WAN_EXECUTABLE','EVOAI_WAN_MODEL_DIR','EVOAI_WAN_FFMPEG','EVOAI_WAN_FFPROBE'];
 const one=384*256*3;
-export const videoSetup='Video backend is not configured. Set up ComfyUI or native video in media-backends.json, or set the three CPU tool paths and EVOAI_AUTO_VIDEO_DOWNLOAD=1 for opted-in pinned Wan weight setup (up to 4.30 GB; README.md). /preview is an animated still, not generated video.';
-const origins=[
- ['samuelchristlie/Wan2.1-T2V-1.3B-GGUF','5a512b15fc35d1b67a074cfe55a591be9e9ef9b5'],
- ['city96/umt5-xxl-encoder-gguf','db97465c7a8802499269bbeba8e001281a206d35'],
- ['Comfy-Org/Wan-2.1','8b96ba84321ae30862bd32cd3b527ffd4630fa42','split_files/vae/wan_2.1_vae.safetensors'],
-];
-const downloadAllowed=env=>env.EVOAI_AUTO_DOWNLOAD!=='0'&&env.EVOAI_AUTO_VIDEO_DOWNLOAD==='1';
-const paths=env=>keys.map((k,i)=>env[k]||(i===1&&downloadAllowed(env)?resolve('models','wan'):undefined));
-export const wanConfigured=(env=process.env)=>paths(env).every(Boolean);
+export const videoSetup='Video backend is not configured. Set up ComfyUI or native video in media-backends.json, or see README.md for opt-in CPU Wan. /preview is an animated still, not generated video.';
+export const wanConfigured=(env=process.env)=>keys.every(k=>Boolean(env[k]));
 
 async function verify(path,[name,size,sha],signal){
  const info=await lstat(path);
@@ -43,30 +35,18 @@ export function validateWanFrames(rgb){
  if((early[5]+early[6])/2<2)throw Error('Wan video has insufficient frame change');
 }
 export async function wanVideo(prompt,{device='auto',signal,onProgress=console.log}={},{
- env=process.env, exec=promisify(execFile), verifyWeight=verify, installWeight=installPinned,
+ env=process.env, exec=promisify(execFile), verifyWeight=verify,
  checkExe=p=>access(p,constants.X_OK), root='outputs',
 }={}){
  signal?.throwIfAborted();
  if(!['cpu','auto'].includes(device))throw Error('This Wan profile requires CPU or auto mode');
  if(typeof prompt!=='string'||!prompt.trim()||prompt.trim().startsWith('-')||/[\x00-\x1F\x7F]/u.test(prompt.trim())||Buffer.byteLength(prompt.trim())>1024)throw Error('Provide a one-line video prompt (up to 1024 UTF-8 bytes)');
- const [exe,modelDir,ffmpeg,ffprobe]=paths(env);
+ const [exe,modelDir,ffmpeg,ffprobe]=keys.map(k=>env[k]);
  if(!wanConfigured(env)||![exe,modelDir,ffmpeg,ffprobe].every(isAbsolute))throw Error(videoSetup+' All four CPU paths must be absolute.');
  await Promise.all([exe,ffmpeg,ffprobe].map(checkExe));
  const weights=pins.map(p=>join(modelDir,p[0]));
  onProgress('Checking pinned local Wan model files...');
- for(const [i,pin] of pins.entries()){
-  try{await verifyWeight(weights[i],pin,signal);}
-  catch(e){
-   if(e.code!=='ENOENT'||!downloadAllowed(env))throw e;
-   const [filename,bytes,sha256]=pin,[repo,revision,remotePath]=origins[i];
-   onProgress('Downloading '+filename+' ('+Math.ceil(bytes/1e6)+' MB) from pinned Hugging Face source...');
-   let shown=0;
-   await installWeight({id:filename,filename,bytes,sha256,repo,revision,remotePath},{root:modelDir,signal,onProgress:(n,total)=>{
-    const step=Math.floor(n*4/total);if(step>shown){shown=step;onProgress(filename+' '+Math.floor(n*100/total)+'%');}
-   }});
-   await verifyWeight(weights[i],pin,signal);
-  }
- }
+ for(const [i,pin] of pins.entries())await verifyWeight(weights[i],pin,signal);
  signal?.throwIfAborted();
  const folder=resolve(root);
  await mkdir(folder,{recursive:true});

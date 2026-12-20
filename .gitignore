@@ -13,3 +13,4 @@ providers.json
 
 models/
 outputs/
+quality-scores.json

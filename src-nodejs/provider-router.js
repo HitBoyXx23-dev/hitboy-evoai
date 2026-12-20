@@ -1,3 +1,4 @@
+import {needsCollaboration} from './auto-language.js';
 import {readFile} from 'node:fs/promises';
 const roles=['text','coding'];
 const fail=message=>{throw Error(message);};
@@ -18,7 +19,7 @@ export function validateProviderConfig(raw){
   if(m.tokenField!==undefined&&!['max_tokens','max_completion_tokens'].includes(m.tokenField))fail('Invalid tokenField: '+m.id);
   return {id:m.id,model:m.model,endpoint:url.href,roles:[...m.roles],keyEnv:m.keyEnv,priority:m.priority??50,timeoutMs:m.timeoutMs??60000,tokenField:m.tokenField??'max_tokens'};
  });
- const strategy=raw.strategy??'fallback';if(!['fallback','collaborate'].includes(strategy))fail('Invalid provider strategy');
+ const strategy=raw.strategy??'auto';if(!['auto','fallback','collaborate'].includes(strategy))fail('Invalid provider strategy');
  const maxDrafts=raw.maxDrafts??2;if(!integer(maxDrafts,2,4))fail('maxDrafts must be 2..4');
  if(raw.localFirst!==undefined&&typeof raw.localFirst!=='boolean')fail('localFirst must be boolean');
  return {models,strategy,maxDrafts,localFirst:raw.localFirst??true};
@@ -50,9 +51,9 @@ export function providerRouter({config,local,generate=createProviderClient(),onS
  async function prompt(kind,q,options={}){
   const {signal,onTextChunk,collaborate,...opts}=options;signal?.throwIfAborted();if(!roles.includes(kind)||typeof q!=='string'||!q.trim())fail('Text or coding request required');
   const attempts=[],drafts=[];last={kind,selected:null,attempts};const models=config.models.filter(m=>m.roles.includes(kind)).sort((a,b)=>b.priority-a.priority);
-  const ensemble=config.strategy==='collaborate'&&collaborate!==false;
+  const ensemble=collaborate!==false&&(config.strategy==='collaborate'||(config.strategy==='auto'&&(collaborate===true||needsCollaboration(q))));
   const candidates=[...(config.localFirst?[null]:[]),...models,...(!config.localFirst?[null]:[])];
-  async function attempt(m,input){signal?.throwIfAborted();const id=m?.id??'local';try{const answer=m?await generate(m,input,{...opts,signal}):await local.prompt(kind,input,{...opts,signal});signal?.throwIfAborted();if(typeof answer!=='string'||!answer.trim())fail('Empty answer');const selected=m?.id??local.status().last?.selected??'local';if(m)state.set(id,'generated in this session');return {id:selected,answer,model:m};}catch(e){signal?.throwIfAborted();const reason=m&&/^Provider HTTP \d{3}$|^Credential missing$|^Provider timeout$/.test(e.message)?e.message:'generation unavailable';if(m)state.set(id,reason);attempts.push({id,state:reason});return null;}}
+  async function attempt(m,input){signal?.throwIfAborted();const id=m?.id??'local';try{const answer=m?await generate(m,input,{...opts,signal}):await local.prompt(kind,input,{...opts,signal,collaborate:false});signal?.throwIfAborted();if(typeof answer!=='string'||!answer.trim())fail('Empty answer');const selected=m?.id??local.status().last?.selected??'local';if(m)state.set(id,'generated in this session');return {id:selected,answer,model:m};}catch(e){signal?.throwIfAborted();const reason=m&&/^Provider HTTP \d{3}$|^Credential missing$|^Provider timeout$/.test(e.message)?e.message:'generation unavailable';if(m)state.set(id,reason);attempts.push({id,state:reason});return null;}}
   function finish(d,contributors,synthesized=false){last={kind,selected:d.id,contributors,attempts,synthesized};onSelected(last);onTextChunk?.(d.answer);return d.answer;}
   for(const m of candidates){const d=await attempt(m,q);if(!d)continue;drafts.push(d);if(!ensemble)return finish(d,[d.id]);if(drafts.length>=config.maxDrafts)break;}
   if(!drafts.length)fail('No configured '+kind+' model could answer. '+attempts.map(a=>a.id+': '+a.state).join('; ')+'. Add pinned local weights or configure providers.json.');

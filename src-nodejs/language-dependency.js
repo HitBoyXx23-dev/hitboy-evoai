@@ -9,7 +9,8 @@ export function languageDependency({load=()=>import('node-llama-cpp'),present=as
  };
 }
 function installLanguage(){
+ if(process.env.EVOAI_AUTO_INSTALL==='0')throw Error('Automatic installation disabled; run npm ci manually');
  console.log('Installing language runtime dependencies (first text request)...');
  const win=process.platform==='win32';
- return new Promise((resolve,reject)=>{const child=spawn(win?'cmd.exe':'npm',win?['/d','/c','npm install --no-fund']:['install','--no-fund'],{cwd:new URL('../',import.meta.url),shell:false,stdio:'inherit',windowsHide:true});child.once('error',reject);child.once('close',code=>code===0?resolve():reject(Error('Language runtime installation failed: '+code)));});
+ return new Promise((resolve,reject)=>{const child=spawn(win?'cmd.exe':'npm',win?['/d','/c','npm ci --no-fund']:['ci','--no-fund'],{cwd:new URL('../',import.meta.url),shell:false,stdio:'inherit',windowsHide:true});child.once('error',reject);child.once('close',code=>code===0?resolve():reject(Error('Language runtime installation failed: '+code)));});
 }

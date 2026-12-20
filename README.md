@@ -1,3 +1,34 @@
+## 1.0.0-rc.4 | Local language routing
+
+Run run.bat on Windows with Node 24 and npm installed. The launcher runs npm ci if the runtime package is missing. On Linux use npm ci and npm start. Use /models for active profiles and /model-options coding for candidate names. MODELS.md lists all nine categories.
+
+The default local chat and code paths use only 32B or 72B models. First use downloads one complete Q4_K_M file (19.85 or 47.42 GB) into models and verifies its pinned size and SHA-256. Review licenses on the linked model pages. Set EVOAI_AUTO_INSTALL=0 to disable automatic language downloads. Disk space and free host RAM matter. The router estimates a 4 GiB runtime reserve on top of the file. GPU memory is not counted in that estimate. A low-memory machine will report a capacity error. The model is memory mapped. Active dense layers still require their weights. Model switches release the previous context.
+
+With no local benchmark results, text starts with Qwen2.5 32B, simple coding prefers Qwen2.5 Coder 32B and complex requests prefer 72B when memory permits. A configured provider can override local routing. Media still uses the separate RC2 backends. Candidate lists, old setup utilities and research tools do not control automatic language selection.
+
+### Local calibration
+
+Use npm run models:install -- text --accept-download or substitute coding. The all option downloads about 87 GB. To compare installed checkpoints, run the following from the project folder and restart chat.
+
+    node src-nodejs/index.js --calibrate coding cases.json
+
+Use text for text tasks. Supply an array such as the following, replacing examples with representative held-out cases.
+
+    [{"id":"js1","prompt":"Output only the result of JavaScript typeof null.","answer":"object"}]
+
+Each verified eligible checkpoint is tested sequentially with the same prompts. Scores in quality-scores.json include dataset hash, accuracy and mean elapsed time including initial loading. Complex requests prioritize accuracy. Simple requests prefer the fastest measured model within two percentage points of the best. Remove the scores file to restore default routing. No model scores ship with this release.
+
+### Historical notes
+
+The earlier instructions below describe prior builds. The RC3 instructions above supersede language model, installation and collaboration defaults.
+## v1.0.0-rc.2: automatic provisioning (supersedes older instructions below)
+
+Run `run.bat` (Node.js 22+) and type `hi`, `/text hi`, `Write a JavaScript function`, or `Create a video of a cat walking`. Missing text/coding weights are downloaded automatically and verified against pinned size/SHA-256. The first chat request installs the Node language runtime with `npm ci` when needed. The lightweight text and coding defaults are SmolLM2-360M and Qwen2.5-Coder-0.5B; complex prompts can install a second role-matched checkpoint and combine its useful output with the first through a synthesis pass. Simple requests use one checkpoint. This is output-level collaboration, not learned tensor fusion or a benchmark-proven best model. Configured external text providers remain opt-in; `strategy: auto` collaborates on complex requests, `fallback` uses a single answer, and `collaborate` attempts multiple drafts on all requests. There is no need for `/use`.
+
+Automatic local video setup is opt-in: set `EVOAI_AUTO_VIDEO_DOWNLOAD=1` before a video request. On Linux x64 with system `/usr/bin/ffmpeg`, `/usr/bin/ffprobe` and `/usr/bin/unzip`, EvoAI installs the selected pinned CPU archive and the three Wan2.1 preview components only when needed (up to 4.33 GB total). It verifies exact size and SHA-256 before extracting only known flat runtime files into a temporary directory. Existing ComfyUI/native configurations take precedence. Windows still requires trusted absolute paths for all three tools; no Windows inference is asserted. Set `EVOAI_AUTO_DOWNLOAD=0` or `EVOAI_AUTO_INSTALL=0` to disable this automatic path. The local compatibility profile is a short, experimental 384×256 silent AVI, not a top-quality or likeness guarantee.
+
+The model-options catalog lists 21+ candidates per major category, but only three text/coding checkpoints are wired to the pinned language runtime. Other existing modality-specific engines and candidate entries have varying levels of verification. 21+ working models per category and selective cross-architecture weight extraction remain unimplemented. No fictitious ranking or integration claims. Test results are local unit/integration fixtures and loopback HTTP; live Hugging Face download and Windows/real video inference remain unverified (DNS failed in the build environment). This is a release candidate, not stable.
+
 # HitBoy EvoAI
 
 Engine v1.0.0-rc.2 (release candidate, not stable). Windows app v0.0.1 remains planned. We are working on transforming Node.js into Rust and Hust; src-nodejs is the active implementation.
@@ -13,7 +44,7 @@ New: `/transcribe path-to-file.wav` automatically prepares Whisper tiny English 
 
 
 ### v0.10.81 media update
-Music uses the dedicated MusicGen model class rather than the speech pipeline. Neural speech attempts Kokoro first, with Windows SAPI fallback; `/speech --voice am_michael Hello` selects a voice. Video defaults to a four-second animated still preview if no native video backend is configured; FFmpeg must be installed on PATH. This is not neural video generation. Windows inference and package availability are not verified for these changes.
+Music uses the dedicated MusicGen model class rather than the speech pipeline. Neural speech attempts Kokoro first, with Windows SAPI fallback; `/speech --voice am_michael Hello` selects a voice. `/preview` is an animated still, never a substitute for a requested generated video. Windows inference and package availability are not verified for these changes.
 
 ### 0.10.81
 See CONTINUE.md for candidate catalog and explicit preview command.
@@ -233,25 +264,3 @@ Privacy: configured servers receive the request, including bounded conversation 
 See `RELEASE-VALIDATION.md` for current test results and outstanding gates.
 
 For a single non-interactive text or coding request, use `npm start -- --prompt "Your request"`. It returns a nonzero exit status on failure.
-
-
-### First-run model setup (RC2)
-A text or coding request uses an existing verified local checkpoint first.
-If none can answer and a weight is missing, the app downloads only the
-first eligible pinned weight from Hugging Face, showing size and progress.
-For text this is normally SmolLM2 (387 MB). The stored file is admitted only
-after exact size and SHA-256 validation. Nothing is downloaded at startup.
-Set `EVOAI_AUTO_DOWNLOAD=0` for offline mode. An incorrect existing file or
-explicit configured path is not overwritten. The manual `models:install`
-command remains available to prepare for offline use.
-
-For local CPU video, set the three trusted executable paths
-(`EVOAI_WAN_EXECUTABLE`, `EVOAI_WAN_FFMPEG`, `EVOAI_WAN_FFPROBE`).
-Once you have reviewed the previously documented model sources and licenses,
-set `EVOAI_AUTO_VIDEO_DOWNLOAD=1` to allow up to 4.30 GB of approved pinned
-Wan weights on a routed video request only. The default destination is
-`models/wan`; an absolute `EVOAI_WAN_MODEL_DIR` overrides it. No tool or
-weight is installed merely at startup, and existing verified weights are
-reused. Paths for already configured ComfyUI/native providers still take
-precedence. This remains an experimental short silent CPU video profile,
-not a reliable likeness generator. It does not use `/preview` as fallback.

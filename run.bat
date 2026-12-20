@@ -44,6 +44,7 @@ if errorlevel 1 goto failed
 pause
 exit /b 0
 :chat
+if not exist node_modules\node-llama-cpp\package.json (call npm ci || goto failed)
 if /i "%~1"=="30b" set "NAVURYX_BACKBONE=30b"
 if /i "%~1"=="cpu" set "NAVURYX_DEVICE=cpu"
 if /i "%~1"=="gpu" set "NAVURYX_DEVICE=gpu"
