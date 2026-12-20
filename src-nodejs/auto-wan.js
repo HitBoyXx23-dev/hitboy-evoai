@@ -1,3 +1,4 @@
+import {withWindowsVideoTools} from './wan-windows-tools.js';
 import {prepareAssets} from './media-prepare.js';
 import {wanVideo,wanConfigured} from './local-wan.js';
 import {resolve,join,isAbsolute} from 'node:path';
@@ -47,24 +48,27 @@ export async function withLinuxCpuTool(fn,{root=resolve('models/video/tool-cache
   return await fn(tool);
  }finally{await rm(tmp,{recursive:true,force:true});}
 }
-export async function autoWanVideo(prompt,options={}, {env=process.env,platform=process.platform,arch=process.arch,root=resolve('models/video/wan'),prepare=prepareAssets,withTool=withLinuxCpuTool,generate=wanVideo,checkExec=x=>access(x,constants.X_OK)}={}){
+export async function autoWanVideo(prompt,options={}, {env=process.env,platform=process.platform,arch=process.arch,root=resolve('models/video/wan'),prepare=prepareAssets,withTool=withLinuxCpuTool,withWindowsTools=withWindowsVideoTools,generate=wanVideo,checkExec=x=>access(x,constants.X_OK)}={}){
  const {signal,onProgress=console.log}=options;signal?.throwIfAborted();
  if(wanConfigured(env))return generate(prompt,options,{env});
  if(env.EVOAI_AUTO_INSTALL==='0'||env.EVOAI_AUTO_DOWNLOAD==='0'||env.EVOAI_AUTO_VIDEO_DOWNLOAD!=='1')
-  throw Error('Local Wan setup needs explicit EVOAI_AUTO_VIDEO_DOWNLOAD=1 (up to 4.33 GB). See README.md; no files downloaded.');
+  throw Error('Local Wan setup needs explicit EVOAI_AUTO_VIDEO_DOWNLOAD=1 (up to 4.44 GB). See README.md; no files downloaded.');
  if(!['auto','cpu',undefined].includes(options.device))throw Error('Automatic Wan currently supports CPU or auto only');
  if(typeof prompt!=='string'||!prompt.trim()||prompt.trim().startsWith('-')||/[\x00-\x1F\x7F]/u.test(prompt.trim())||Buffer.byteLength(prompt.trim())>1024)throw Error('Provide a one-line video prompt (up to 1024 UTF-8 bytes)');
- const linux=platform==='linux'&&arch==='x64';
+ const linux=platform==='linux'&&arch==='x64',windows=platform==='win32'&&arch==='x64';
  const ffmpeg=env.EVOAI_WAN_FFMPEG??(linux?'/usr/bin/ffmpeg':undefined),ffprobe=env.EVOAI_WAN_FFPROBE??(linux?'/usr/bin/ffprobe':undefined),exe=env.EVOAI_WAN_EXECUTABLE;
- if(![ffmpeg,ffprobe].every(x=>x&&isAbsolute(x))||(!exe&&!linux)||exe&&!isAbsolute(exe))throw Error('Trusted absolute video tools required; auto tool setup currently supports Linux x64 with system FFmpeg.');
- await Promise.all([ffmpeg,ffprobe,...(exe?[exe]:['/usr/bin/unzip'])].map(checkExec));
+ if([ffmpeg,ffprobe,exe].some(x=>x!==undefined&&!isAbsolute(x)))throw Error('Trusted video tool paths must be absolute');
+ if(Boolean(ffmpeg)!==Boolean(ffprobe))throw Error('Provide both trusted FFmpeg paths or neither');
+ if((!exe&&!linux&&!windows)||(!ffmpeg&&!windows))throw Error('Trusted absolute video tools required on this platform');
+ await Promise.all([ffmpeg,ffprobe,exe,...(linux&&!exe?['/usr/bin/unzip']:[])].filter(Boolean).map(checkExec));
  const modelDir=env.EVOAI_WAN_MODEL_DIR??root;
  if(!isAbsolute(modelDir))throw Error('Wan model directory must be absolute');
- const run=async tool=>{
+ const run=async (tool,encoder=ffmpeg,probe=ffprobe)=>{
   onProgress('Preparing selected Wan2.1 pinned weights (4.29 GB total; verified cache reused).');
   await prepare(wanAssets,{root:modelDir,budget:5*2**30,signal,onProgress});
   signal?.throwIfAborted();
-  return generate(prompt,{...options,device:'cpu'},{env:{...env,EVOAI_WAN_EXECUTABLE:tool,EVOAI_WAN_MODEL_DIR:modelDir,EVOAI_WAN_FFMPEG:ffmpeg,EVOAI_WAN_FFPROBE:ffprobe}});
+  return generate(prompt,{...options,device:'cpu'},{env:{...env,EVOAI_WAN_EXECUTABLE:tool,EVOAI_WAN_MODEL_DIR:modelDir,EVOAI_WAN_FFMPEG:encoder,EVOAI_WAN_FFPROBE:probe}});
  };
+ if(windows&&(!exe||!ffmpeg))return withWindowsTools(t=>run(exe??t.exe,ffmpeg??t.ffmpeg,ffprobe??t.ffprobe),{signal,onProgress,needSd:!exe,needFf:!ffmpeg});
  return exe?run(exe):withTool(run,{signal,onProgress});
 }

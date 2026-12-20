@@ -1,0 +1,156 @@
+{
+  "sd": {
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1266-da36a8e/sd-master-da36a8e-bin-win-cpu-x64.zip",
+    "bytes": 20699803,
+    "sha256": "f9c116ec84d3975222b1f183f526584802ad5b63efcf760c2ad36720b57bb0d8",
+    "files": [
+      {
+        "name": "ggml-base.dll",
+        "offset": 4708,
+        "compressed": 308680,
+        "bytes": 745984,
+        "sha256": "351e3063c297b1475151b5e75ebc47ee40eda50050f7336a5565da465df381aa"
+      },
+      {
+        "name": "ggml-cpu-alderlake.dll",
+        "offset": 313440,
+        "compressed": 326225,
+        "bytes": 993280,
+        "sha256": "4a79bb6fc605fa5c32db63555305a878663ac8a435b5e2b375e0fe4c36babfde"
+      },
+      {
+        "name": "ggml-cpu-cannonlake.dll",
+        "offset": 639718,
+        "compressed": 344381,
+        "bytes": 1038336,
+        "sha256": "091fb8f8434726b609dc95a58057d275cb07e99618b8af46c724677dd6f87f27"
+      },
+      {
+        "name": "ggml-cpu-cascadelake.dll",
+        "offset": 984153,
+        "compressed": 346112,
+        "bytes": 1039872,
+        "sha256": "93ac1c31354754a58dc67bff97c0a142ff3492e5b9ae7d85baee5bae49826b98"
+      },
+      {
+        "name": "ggml-cpu-haswell.dll",
+        "offset": 1330315,
+        "compressed": 326689,
+        "bytes": 994304,
+        "sha256": "7dfc3a2def35adcfe5fd2b23027bb8975260bc1e7d8fe39c64214fe8a1d72852"
+      },
+      {
+        "name": "ggml-cpu-icelake.dll",
+        "offset": 1657054,
+        "compressed": 346104,
+        "bytes": 1039872,
+        "sha256": "105b457b61002aac4796c4910e5d1bc43f179b7660fa00580a2381047fb065e2"
+      },
+      {
+        "name": "ggml-cpu-sandybridge.dll",
+        "offset": 2003212,
+        "compressed": 333575,
+        "bytes": 1014784,
+        "sha256": "515fc406673fe8d9f36cac2c82313d007fdd327b42778db7b657aa7f8be5077b"
+      },
+      {
+        "name": "ggml-cpu-skylakex.dll",
+        "offset": 2336838,
+        "compressed": 344374,
+        "bytes": 1038336,
+        "sha256": "cd49ed420aaa1749b1a484717c694bf70f0dfffbeafc8903fbea427ea473114d"
+      },
+      {
+        "name": "ggml-cpu-sse42.dll",
+        "offset": 2681260,
+        "compressed": 287325,
+        "bytes": 852992,
+        "sha256": "c61a185a0c565ef64708be6f6424cce6bcb44bfd8d721c25916ad1cedab76009"
+      },
+      {
+        "name": "ggml-cpu-x64.dll",
+        "offset": 2968631,
+        "compressed": 288037,
+        "bytes": 854016,
+        "sha256": "3faec788c55d1ef98a5ba60492d189882c635df829a651bcccbd786fcb4694be"
+      },
+      {
+        "name": "ggml.dll",
+        "offset": 3256706,
+        "compressed": 24549,
+        "bytes": 58368,
+        "sha256": "40862b7ee10e6692859848a5e2a3ca7ca5bab85bdf2f970910de006abeddcfbf"
+      },
+      {
+        "name": "libsharpyuv.dll",
+        "offset": 3281986,
+        "compressed": 12884,
+        "bytes": 24576,
+        "sha256": "9bb3b6677cce8b8f1eaefae0ef2636af414955d09cf9019c23ec53a842462404"
+      },
+      {
+        "name": "libwebp.dll",
+        "offset": 3295737,
+        "compressed": 184140,
+        "bytes": 373248,
+        "sha256": "81d6d8030607848b66f501fd79e7f3485a3b5316267d118335007f245d6f87a0"
+      },
+      {
+        "name": "libwebpdemux.dll",
+        "offset": 3480749,
+        "compressed": 10405,
+        "bytes": 20480,
+        "sha256": "34f3de108f842c84ff4199581f715efa6bd33d96670c921d908cc7ef91b200fd"
+      },
+      {
+        "name": "libwebpmux.dll",
+        "offset": 3491198,
+        "compressed": 21331,
+        "bytes": 41984,
+        "sha256": "d49687758df3e96f74cddac7491150317158190b51d7e7bfbcabfff5f3de6a3f"
+      },
+      {
+        "name": "sd-cli.exe",
+        "offset": 3512569,
+        "compressed": 912060,
+        "bytes": 1986560,
+        "sha256": "eec518e71af9aaad2fb5d814229b92f4ec4507611e8e4e9d12f267041f0bbeb8"
+      },
+      {
+        "name": "stable-diffusion.dll",
+        "offset": 5904863,
+        "compressed": 14687375,
+        "bytes": 38847488,
+        "sha256": "c390e1ec736f93c664ee8d96b76b54854a221b027c9e24e0fc0ac2842294bbc0"
+      },
+      {
+        "name": "webm.dll",
+        "offset": 20593369,
+        "compressed": 103866,
+        "bytes": 328192,
+        "sha256": "4feed611b7de33dd831207ca68221363890a781306ee61a64c769e5265104a3f"
+      }
+    ]
+  },
+  "ff": {
+    "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+    "bytes": 119467219,
+    "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+    "files": [
+      {
+        "name": "ffmpeg.exe",
+        "offset": 192,
+        "compressed": 38917468,
+        "bytes": 110590976,
+        "sha256": "ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07"
+      },
+      {
+        "name": "ffprobe.exe",
+        "offset": 78370156,
+        "compressed": 38810001,
+        "bytes": 110374912,
+        "sha256": "df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08"
+      }
+    ]
+  }
+}
