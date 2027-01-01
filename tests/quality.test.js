@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles,isMainLanguageModelGGUF,modelMemoryPolicy} from '../src-nodejs/quality.js';
+import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles,isMainLanguageModelGGUF,isLightweightRequest,modelMemoryPolicy} from '../src-nodejs/quality.js';
 import {installPinned} from '../src-nodejs/install-pinned.js';
 
 const GiB=2**30;
@@ -183,4 +183,27 @@ test('installer rejects a CLIP projector even if a bad profile is supplied',asyn
   id:'bad-projector',repo:'example/model',revision:'a'.repeat(40),
   filename:'mmproj-model-bf16.gguf',bytes:1024,sha256:'b'.repeat(64)
  }),/Invalid pinned model profile/);
+});
+
+test('greetings use a compact full checkpoint instead of the largest available model',async()=>{
+ clearModelDiscoveryCache();
+ const fetcher=async()=>({ok:true,async json(){return {
+  sha:'9'.repeat(40),
+  siblings:[{rfilename:'model-Q4_K_M.gguf',size:1_200_000_000,lfs:{sha256:'8'.repeat(64)}}]
+ };}});
+ const selected=await chooseLarge('text','hi',{available:48*GiB,total:64*GiB,fetcher});
+ assert.ok(selected.length>0);
+ assert.ok(selected.every(p=>p.bytes<=2_000_000_000));
+ assert.ok(selected.every(p=>p.parametersB>=1));
+ assert.equal(selected[0].parametersB,1.7);
+ assert.ok(!selected.some(p=>p.id==='qwen25-general32'||p.id==='qwen25-7b'));
+});
+
+test('only greetings and simple factual prompts use compact routing',()=>{
+ assert.equal(isLightweightRequest('hi'),true);
+ assert.equal(isLightweightRequest('hello'),true);
+ assert.equal(isLightweightRequest('What is your name?'),true);
+ assert.equal(isLightweightRequest('Explain this topic'),false);
+ assert.equal(isLightweightRequest('Write a JavaScript application'),false);
+ assert.equal(isLightweightRequest('Compare these three architectures in detail'),false);
 });
