@@ -73,8 +73,7 @@ export async function discoverAdaptiveProfiles(kind,{available=os.freemem(),tota
 // This caps the complete selected GGUF download, not an arbitrary slice of a larger model.
 export function isLightweightRequest(question){
  const q=String(question??'').trim();
- if(!q||q.length>120||/```|
-s*[-*] |(explain|comprehensive|deep dive|step by step|compare|analy[sz]e|architect|debug|refactor|optimi[sz]e|implement|write|build|design|review|generate|create)/i.test(q))return false;
+ if(!q||q.length>120||q.includes(String.fromCharCode(96).repeat(3))||/\n\s*[-*] |\b(explain|comprehensive|deep dive|step by step|compare|analy[sz]e|architect|debug|refactor|optimi[sz]e|implement|write|build|design|review|generate|create)\b/i.test(q))return false;
  return /^(?:hi|hello|hey|yo|hiya|sup|good morning|good afternoon|good evening|thanks|thank you|thx|how are you|what's up|whats up|who are you|what is your name|what is [^?!.]{1,80}|who is [^?!.]{1,80}|define [^?!.]{1,80}|what does [^?!.]{1,80} mean)[?!.]*$/i.test(q);
 }
 const LIGHT_REQUEST_MAX_BYTES=2_000_000_000;
