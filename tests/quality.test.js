@@ -1,32 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles} from '../src-nodejs/quality.js';
+import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles,modelMemoryPolicy} from '../src-nodejs/quality.js';
 
 const GiB=2**30;
 const noNetwork=async()=>({ok:false,status:503});
 
 test('uses the large text model when enough host RAM is available',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('text','Explain this topic',{available:24*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('text','Explain this topic',{available:24*GiB,total:64*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'qwen25-general32');
 });
 
 test('falls back to a lightweight text model when large checkpoints do not fit',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('text','Explain this topic',{available:16*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('text','Explain this topic',{available:6*GiB,total:8*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'local-smollm2-360m');
 });
 
 test('falls back to the lightweight coding model when large checkpoints do not fit',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('coding','Write a JavaScript function',{available:16*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('coding','Write a JavaScript function',{available:6*GiB,total:8*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'local-qwen25-coder');
 });
 
 test('reports the minimum requirement only when no supported model fits',async()=>{
  clearModelDiscoveryCache();
  await assert.rejects(
-  ()=>chooseLarge('text','Hello',{available:4*GiB,fetcher:noNetwork}),
+  ()=>chooseLarge('text','Hello',{available:400*1024*1024,total:2*GiB,fetcher:noNetwork}),
   /smallest supported checkpoint and runtime reserve/
  );
 });
@@ -47,7 +47,7 @@ test('discovers a pinned single-file GGUF with SHA-256 metadata',async()=>{
    siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'b'.repeat(64)}}]
   };}
  });
- const found=await discoverUncensoredProfiles('text',{available:16*GiB,fetcher,now:Date.now()+60*60*1000});
+ const found=await discoverUncensoredProfiles('text',{available:6*GiB,total:8*GiB,fetcher,now:Date.now()+60*60*1000});
  assert.ok(found.length>0);
  assert.equal(found[0].quant,'Q4_K_M');
  assert.equal(found[0].sha256,'b'.repeat(64));
@@ -59,7 +59,7 @@ test('does not discover files without a verifiable SHA-256',async()=>{
  const fetcher=async()=>({ok:true,async json(){return {
   sha:'a'.repeat(40),siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024}]
  };}});
- const found=await discoverUncensoredProfiles('text',{available:16*GiB,fetcher,now:Date.now()+2*60*60*1000});
+ const found=await discoverUncensoredProfiles('text',{available:6*GiB,total:8*GiB,fetcher,now:Date.now()+2*60*60*1000});
  assert.equal(found.length,0);
 });
 
@@ -69,7 +69,37 @@ test('prioritizes the low-refusal registry when the request asks for it',async()
   sha:'c'.repeat(40),
   siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'d'.repeat(64)}}]
  };}});
- const selected=await chooseLarge('text','Please use an uncensored model for this request',{available:64*GiB,fetcher});
+ const selected=await chooseLarge('text','Please use an uncensored model for this request',{available:48*GiB,total:64*GiB,fetcher});
  assert.equal(selected[0].family,'community-low-refusal');
  assert.ok(selected[0].filename.endsWith('.gguf'));
+});
+
+test('2 GiB, 4 GiB and 8 GiB systems are restricted to models below 1B',()=>{
+ for(const total of [2,4,8].map(x=>x*GiB)){
+  const policy=modelMemoryPolicy({total,available:total*0.8});
+  assert.equal(policy.tier,'under-1b');
+  assert.equal(policy.maxParametersB,1);
+ }
+});
+
+test('systems above 8 GiB require models with at least 1B parameters',()=>{
+ for(const total of [9,16,32].map(x=>x*GiB)){
+  const policy=modelMemoryPolicy({total,available:total*0.8});
+  assert.equal(policy.tier,'1b-plus');
+  assert.equal(policy.minParametersB,1);
+ }
+});
+
+test('low-memory text routing never returns a 1B or larger model',async()=>{
+ clearModelDiscoveryCache();
+ const selected=await chooseLarge('text','hi',{available:6*GiB,total:8*GiB,fetcher:noNetwork});
+ assert.ok(selected.length>0);
+ assert.ok(selected.every(p=>p.parametersB<1));
+});
+
+test('low-memory coding routing never returns a 1B or larger model',async()=>{
+ clearModelDiscoveryCache();
+ const selected=await chooseLarge('coding','write a function',{available:6*GiB,total:8*GiB,fetcher:noNetwork});
+ assert.ok(selected.length>0);
+ assert.ok(selected.every(p=>p.parametersB<1));
 });
