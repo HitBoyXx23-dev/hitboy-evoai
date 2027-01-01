@@ -87,7 +87,8 @@ export async function chooseLarge(kind,question,{available=os.freemem(),total=os
  const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy));
  if(lowMemory){
   if(!small.length)throw Error('This host has '+(total/GiB).toFixed(1)+' GiB RAM. EvoAI requires a model below 1B parameters on systems with 8 GiB RAM or less, but no eligible small checkpoint fits current free memory.');
-  return small.sort((a,b)=>{const roleRank=p=>kind==='coding'&&/coder/i.test(p.id)?1:0;return roleRank(b)-roleRank(a)||a.bytes-b.bytes;});
+  const orderedSmall=small.sort((a,b)=>{const roleRank=p=>kind==='coding'&&/coder/i.test(p.id)?1:0;return roleRank(b)-roleRank(a)||a.bytes-b.bytes;});
+  return lightweight?orderedSmall.slice(0,1):orderedSmall;
  }
  let discovered=[];
  try{discovered=await discoverAdaptiveProfiles(kind,{available,total,fetcher,maxBytes});}catch{}
