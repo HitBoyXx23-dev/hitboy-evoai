@@ -7,8 +7,8 @@ import {smolLm2Profile} from './pinned-smollm2.js';
 const profile=(m,roles,variable)=>Object.freeze({...m,roles:Object.freeze(roles),variable});
 export const autoProfiles=Object.freeze([
  profile(smolLm2Profile,['text'],'EVOAI_SMOLLM2_GGUF'),
- profile({id:'local-qwen25-coder',repo:'Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF',revision:'ebb2015119c907b064c512bf053e945850b5875f',filename:'qwen2.5-coder-0.5b-instruct-q4_k_m.gguf',bytes:491400064,sha256:'1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32'},['coding'],'EVOAI_QWEN25_CODER_GGUF'),
- profile({id:'local-qwen25-text',repo:'Qwen/Qwen2.5-0.5B-Instruct-GGUF',revision:'9217f5db79a29953eb74d5343926648285ec7e67',filename:'qwen2.5-0.5b-instruct-q4_k_m.gguf',bytes:491400032,sha256:'74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db'},['text','coding'],'EVOAI_QWEN25_TEXT_GGUF'),
+ profile({id:'local-qwen25-coder',repo:'Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF',revision:'ebb2015119c907b064c512bf053e945850b5875f',filename:'qwen2.5-coder-0.5b-instruct-q4_k_m.gguf',parametersB:0.5,bytes:491400064,sha256:'1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32'},['coding'],'EVOAI_QWEN25_CODER_GGUF'),
+ profile({id:'local-qwen25-text',repo:'Qwen/Qwen2.5-0.5B-Instruct-GGUF',revision:'9217f5db79a29953eb74d5343926648285ec7e67',filename:'qwen2.5-0.5b-instruct-q4_k_m.gguf',parametersB:0.5,bytes:491400032,sha256:'74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db'},['text','coding'],'EVOAI_QWEN25_TEXT_GGUF'),
 ]);
 const signature=s=>[s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs].join(':');
 export function createLocalAssetVerifier({env=process.env,root='models',check=lstat,read=createReadStream}={}){
