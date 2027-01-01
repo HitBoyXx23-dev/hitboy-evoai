@@ -811,5 +811,39 @@
       "id": "facebook/sam-3d-body-dinov3",
       "status": "research candidate only, unverified"
     }
+  ],
+  "uncensored": [
+    {
+      "id": "bartowski/p-e-w_Qwen3-4B-Instruct-2507-heretic-GGUF",
+      "status": "allow-listed; GGUF metadata discovered on demand; runtime compatibility checked when loaded"
+    },
+    {
+      "id": "mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF",
+      "status": "allow-listed; GGUF metadata discovered on demand; runtime compatibility checked when loaded"
+    },
+    {
+      "id": "CognitiveComputations/Dolphin3.0-Llama3.1-8B-GGUF",
+      "status": "allow-listed; GGUF metadata discovered on demand; runtime compatibility checked when loaded"
+    },
+    {
+      "id": "bartowski/Qwen2.5-Coder-14B-Instruct-abliterated-GGUF",
+      "status": "allow-listed; coding specialist; GGUF metadata discovered on demand"
+    },
+    {
+      "id": "huihui-ai/Huihui-gemma-4-12B-it-abliterated-GGUF",
+      "status": "allow-listed; GGUF metadata discovered on demand; runtime compatibility checked when loaded"
+    },
+    {
+      "id": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+      "status": "allow-listed; GGUF metadata discovered on demand; runtime compatibility checked when loaded"
+    },
+    {
+      "id": "mradermacher/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+      "status": "allow-listed; GGUF metadata discovered on demand; runtime compatibility checked when loaded"
+    },
+    {
+      "id": "bartowski/DeepSeek-R1-Distill-Qwen-32B-abliterated-GGUF",
+      "status": "allow-listed; reasoning specialist; GGUF metadata discovered on demand"
+    }
   ]
 }
