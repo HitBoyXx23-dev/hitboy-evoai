@@ -84,7 +84,7 @@ export async function chooseLarge(kind,question,{available=os.freemem(),total=os
  try{discovered=await discoverAdaptiveProfiles(kind,{available,total,fetcher});}catch{}
  let community=[];
  if(explicitLowRefusal)try{community=await discoverUncensoredProfiles(kind,{available,total,fetcher});}catch{}
- const pinned=profiles.filter(p=>p.roles.includes(kind)&&fitProfile({...p,parametersB:p.parametersB??(p.id.includes('72')?72:32)},policy));
+ const pinned=profiles.map(p=>({...p,parametersB:p.parametersB??(p.id.includes('72')?72:32)})).filter(p=>p.roles.includes(kind)&&fitProfile(p,policy));
  const candidates=[...pinned,...discovered,...community].filter(p=>fitProfile(p,policy));
  if(!candidates.length)throw Error('This host has more than 8 GiB RAM, so EvoAI requires a model with at least 1B parameters. No eligible checkpoint currently fits the available memory. Free memory, enable model discovery, or add a compatible 1B+ GGUF.');
  const unique=new Map();
