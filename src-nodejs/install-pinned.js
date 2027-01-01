@@ -1,4 +1,4 @@
-import {largeProfiles,fallbackProfiles} from './quality.js';
+import {chooseLarge} from './quality.js';
 import {createLocalAssetVerifier} from './auto-language.js';
 import {checkImageSpace} from './image-health.js';
 import {createHash} from 'node:crypto';
