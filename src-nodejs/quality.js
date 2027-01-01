@@ -83,7 +83,7 @@ const LIGHT_REQUEST_MAX_BYTES=2_000_000_000;
 export async function chooseLarge(kind,question,{available=os.freemem(),total=os.totalmem(),scores={},fetcher=fetch}={}){
  const policy=modelMemoryPolicy({total,available});
  const lowMemory=policy.tier==='under-1b';
- const explicitLowRefusal=/^\\/uncensored(?:\\s|$)/i.test(question.trim());
+ const explicitLowRefusal=/^\/uncensored(?:\s|$)/i.test(question.trim());
  const lightweight=isLightweightRequest(question);
  const maxBytes=lightweight?LIGHT_REQUEST_MAX_BYTES:Infinity;
  const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy)&&p.bytes<=maxBytes);
