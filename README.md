@@ -135,6 +135,12 @@ Useful commands:
 
 Individual commands can have additional options and setup requirements. The examples above are not a guarantee that every media backend is installed.
 
+## Model catalog balance
+
+The selectable model-option catalog maintains **21 candidates in every task category**: text, coding, image, vision, video, music, speech, transcription, and 3D. A regression test enforces the same count and unique model IDs in each category. The uncensored list is a cross-category opt-in mode, not a separate task category.
+
+These are catalog candidates, not a claim that all 21 are already installed or supported by the active runtime. Before provisioning, each backend must check repository availability, supported format, required auxiliary assets, hardware budget, and runtime compatibility. Failed or incompatible candidates must be skipped without downloading their weights.
+
 ## Automatic model routing
 
 EvoAI separates language requests into roles such as general text and coding.
