@@ -196,6 +196,7 @@ test('greetings use a compact full checkpoint instead of the largest available m
  assert.ok(selected.every(p=>p.bytes<=2_000_000_000));
  assert.ok(selected.every(p=>p.parametersB>=1));
  assert.equal(selected[0].parametersB,1.7);
+ assert.equal(selected[0].id,'qwen3-1.7b');
  assert.ok(!selected.some(p=>p.id==='qwen25-general32'||p.id==='qwen25-7b'));
 });
 
