@@ -19,6 +19,7 @@ HitBoy EvoAI is an experimental AI application focused on running models locally
 - [Using EvoAI](#using-evoai)
 - [Automatic model routing](#automatic-model-routing)
 - [Performance and memory management](#performance-and-memory-management)
+- [RAM-based model size policy](#ram-based-model-size-policy)
 - [Model calibration](#model-calibration)
 - [Media and multimodal tools](#media-and-multimodal-tools)
 - [Configuration](#configuration)
@@ -173,6 +174,27 @@ The 1.0.0-rc.7 candidate includes adaptive inference allocation:
 - Automatic model provisioning downloads only the selected checkpoint rather than the entire candidate catalog.
 
 These are allocation and throughput optimizations, not a guarantee of a particular tokens-per-second result. Actual performance depends on the selected model, quantization, CPU, GPU, drivers, RAM bandwidth, and context length. Compare results with the included benchmark command on the target machine.
+
+## RAM-based model size policy
+
+EvoAI applies a hard parameter-count rule using the machine's **total physical RAM**, then checks current free RAM before choosing or downloading a checkpoint:
+
+| Installed system RAM | Eligible model sizes |
+| --- | --- |
+| 2 GiB | Below 1 billion parameters |
+| 4 GiB | Below 1 billion parameters |
+| 8 GiB | Below 1 billion parameters |
+| More than 8 GiB | 1 billion parameters or larger |
+
+The 8 GiB boundary is intentional: a machine with exactly 8 GiB still uses the sub-1B tier. A machine with more than 8 GiB uses the 1B+ tier.
+
+- Low-memory systems use the pinned SmolLM2 360M text model or Qwen2.5 Coder 0.5B / Qwen2.5 0.5B for coding-compatible requests.
+- Higher-memory systems discover compatible 1B+ GGUF checkpoints from the adaptive model registry, then select a quantization that fits the current free-memory budget.
+- Larger pinned models remain candidates only when their verified file size and runtime headroom fit.
+- Uncensored/abliterated models are never selected just because they exist in the catalog. They are considered only when explicitly requested or enabled through `EVOAI_MODEL_PREFERENCE=uncensored`, and they must still pass the RAM-tier rule.
+- Manual `models:install` commands use the same selector, so `all` means the selected text and coding checkpoints for this machine, not every catalog entry.
+
+The router fails closed if it cannot find a model in the required parameter tier. It does not silently use a 0.5B model on a system above 8 GiB, or a 1B+ model on an 8 GiB-or-smaller system. A model being listed in the research catalog does not mean its repository, checkpoint, or runtime has been verified; the downloader requires a discovered file size, supported GGUF quantization, pinned revision, and SHA-256.
 
 ## Model calibration
 
