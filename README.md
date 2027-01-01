@@ -94,18 +94,18 @@ npm start
 
 ### First model download
 
-EvoAI chooses a model based on the request and available host memory. It prefers the larger Qwen2.5 checkpoints when they fit, and automatically falls back to smaller verified checkpoints when they do not:
+EvoAI chooses a model based on the request, total system RAM, and current free host memory. Its hard parameter-count policy is:
 
-| Route | Preferred checkpoint | Lightweight fallback |
+| Total system RAM | Eligible models | Example route |
 | --- | --- | --- |
-| General text | Qwen2.5 32B (about 19.85 GB) | SmolLM2 360M (about 386 MB) |
-| Coding | Qwen2.5 Coder 32B (about 19.85 GB) | Qwen2.5 Coder 0.5B (about 491 MB) |
+| 2, 4, or 8 GiB | Below 1B parameters only | SmolLM2 360M for text; Qwen2.5 Coder 0.5B for coding |
+| More than 8 GiB | 1B parameters or larger only | Discover compatible 1.5B, 1.7B, 3B, 4B, and larger GGUFs |
 
-The 72B Qwen2.5 checkpoint can be selected for eligible complex requests when enough memory is available. EvoAI verifies pinned file size and SHA-256 before accepting a downloaded checkpoint. Actual storage requirements are higher once dependencies, caches, and other assets are included.
+On higher-memory systems, EvoAI checks the adaptive model registry and chooses the largest eligible checkpoint whose verified quantized file and runtime headroom fit. The pinned Qwen2.5 32B and 72B checkpoints are considered only when their full selected GGUF files fit. EvoAI verifies file size and SHA-256 before accepting a downloaded checkpoint. Actual storage requirements are higher once dependencies, caches, and other assets are included.
 
-Set `EVOAI_AUTO_INSTALL=0` to disable automatic language-model downloads. You can also install only a lightweight route with `npm run models:install -- text --accept-download` or `npm run models:install -- coding --accept-download`.
+Set `EVOAI_AUTO_INSTALL=0` to disable automatic language-model downloads. Manual `npm run models:install -- text --accept-download` and `coding` commands use the same hardware-aware selector and install only the selected checkpoint for that role.
 
-**Memory behavior:** EvoAI estimates a 4 GiB runtime reserve in addition to each model's file size. GPU memory is not included in this host-RAM estimate. If a large model does not fit, the router tries the lightweight checkpoint instead of stopping with a large-model RAM error. If even the smallest supported model does not fit, EvoAI reports the minimum required free memory. A model being downloaded successfully does not mean your machine has enough memory to run it.
+**Memory behavior:** EvoAI reserves a proportional amount of host RAM (up to 4 GiB) and additional inference headroom. GPU memory is evaluated separately by the native runtime. If a selected checkpoint does not fit, the router tries other eligible models in the same parameter tier. It never crosses the 1B threshold to make a request succeed.
 
 ## Using EvoAI
 
