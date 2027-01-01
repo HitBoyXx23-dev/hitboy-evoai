@@ -15,6 +15,11 @@ const QUANT_RANK={Q2_K:1,Q3_K_S:2,Q3_K_M:3,Q3_K_L:4,Q4_0:4,Q4_K_S:5,Q4_K_M:6,Q4_
 const discoveryCache=new Map();
 const quantOf=name=>Object.keys(QUANT_RANK).sort((a,b)=>b.length-a.length).find(q=>new RegExp('(?:^|[-_.])'+q+'(?:[-_.]|$)','i').test(name.toUpperCase()))??null;
 const shaOf=file=>file.lfs?.sha256??(file.lfs?.oid?.startsWith('sha256:')?file.lfs.oid.slice(7):null);
+// Vision projectors are auxiliary assets, never standalone chat models.
+export function isMainLanguageModelGGUF(filename){
+ if(typeof filename!=='string'||!filename.toLowerCase().endsWith('.gguf'))return false;
+ return !/(?:^|[._-])(?:mmproj|mm-proj|projector|vision[-_.]?projector|clip[-_.]?(?:model|vision)?|image[-_.]?encoder|vision[-_.]?encoder|adapter|lora|embedding|tokenizer|imatrix|mtp|draft)(?:[._-]|$)/i.test(filename);
+}
 export function modelMemoryPolicy({total=os.totalmem(),available=os.freemem()}={}){
  if(!Number.isFinite(total)||!Number.isFinite(available)||total<=0||available<0)throw Error('Invalid host memory measurements');
  const lowMemory=total<=8*GiB;
@@ -43,7 +48,7 @@ async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now()
    if(!response.ok)return [];
    const data=await response.json();
    if(typeof data.sha!=='string'||!Array.isArray(data.siblings))return [];
-   return data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\d{5}-of-\d{5}\.gguf$/i.test(f.rfilename))
+   return data.siblings.filter(f=>isMainLanguageModelGGUF(f.rfilename)&&!/-\d{5}-of-\d{5}\.gguf$/i.test(f.rfilename))
     .map(file=>({id:item.id,repo:item.repo,revision:data.sha,filename:file.rfilename,bytes:file.size,sha256:shaOf(file),quant:quantOf(file.rfilename),
      parametersB:item.parametersB,roles:item.roles,variable:'EVOAI_MODEL_'+item.id.toUpperCase().replace(/[^A-Z0-9]+/g,'_'),
      family:item.tags?.includes('uncensored')||item.tags?.includes('abliterated')?'community-low-refusal':'community-standard',tags:item.tags??[],priority:item.priority??0}))
