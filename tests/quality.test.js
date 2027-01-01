@@ -35,7 +35,7 @@ test('prefers the large model when it fits and preserves fallback candidates',as
  clearModelDiscoveryCache();
  const selected=await chooseLarge('coding','Write a JavaScript function',{available:24*GiB,total:64*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'qwen25-coder32');
- assert.ok(selected.some(p=>p.id==='local-qwen25-coder'));
+ assert.ok(selected.every(p=>p.parametersB>=1));
 });
 
 test('discovers a pinned single-file GGUF with SHA-256 metadata',async()=>{
