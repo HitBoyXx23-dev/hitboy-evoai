@@ -69,7 +69,7 @@ test('prioritizes the low-refusal registry when the request asks for it',async()
   sha:'c'.repeat(40),
   siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'d'.repeat(64)}}]
  };}});
- const selected=await chooseLarge('text','Please use an uncensored model for this request',{available:48*GiB,total:64*GiB,fetcher});
+ const selected=await chooseLarge('text','/uncensored use a model for this request',{available:48*GiB,total:64*GiB,fetcher});
  assert.equal(selected[0].family,'community-low-refusal');
  assert.ok(selected[0].filename.endsWith('.gguf'));
 });
@@ -165,4 +165,14 @@ test('uncensored model discovery chooses the actual language GGUF, not its mmpro
  assert.ok(found.length>0);
  assert.ok(found.every(p=>!/(mmproj|projector|clip)/i.test(p.filename)));
  assert.ok(found.some(p=>p.filename.includes('Q4_K_M')));
+});
+
+test('natural-language mentions do not enable the uncensored registry',async()=>{
+ clearModelDiscoveryCache();
+ const calls=[];
+ const fetcher=async url=>{calls.push(url);return {ok:true,async json(){return {
+  sha:'e'.repeat(40),siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'f'.repeat(64)}}]
+ };}};};
+ await chooseLarge('text','Please use an uncensored model',{available:48*GiB,total:64*GiB,fetcher});
+ assert.ok(calls.every(url=>!url.includes('abliterated')&&!url.includes('uncensored')&&!url.includes('heretic')));
 });
