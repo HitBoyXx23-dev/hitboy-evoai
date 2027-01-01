@@ -104,7 +104,7 @@ export async function chooseLarge(kind,question,{available=os.freemem(),total=os
   if(lightweight)return a.parametersB-b.parametersB||a.bytes-b.bytes||(b.priority??0)-(a.priority??0);
   return b.parametersB-a.parametersB||(b.priority??0)-(a.priority??0);
  });
- return ordered;
+ return lightweight?ordered.slice(0,1):ordered;
 }
 
 import {benchmark} from './benchmark.js';
