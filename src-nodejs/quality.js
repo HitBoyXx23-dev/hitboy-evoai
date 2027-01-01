@@ -43,7 +43,7 @@ async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now()
    if(!response.ok)return [];
    const data=await response.json();
    if(typeof data.sha!=='string'||!Array.isArray(data.siblings))return [];
-   return data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\d{5}-of-\d{5}\\.gguf$/i.test(f.rfilename))
+   return data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\d{5}-of-\d{5}\.gguf$/i.test(f.rfilename))
     .map(file=>({id:item.id,repo:item.repo,revision:data.sha,filename:file.rfilename,bytes:file.size,sha256:shaOf(file),quant:quantOf(file.rfilename),
      parametersB:item.parametersB,roles:item.roles,variable:'EVOAI_MODEL_'+item.id.toUpperCase().replace(/[^A-Z0-9]+/g,'_'),
      family:item.tags?.includes('uncensored')||item.tags?.includes('abliterated')?'community-low-refusal':'community-standard',tags:item.tags??[],priority:item.priority??0}))
@@ -51,7 +51,7 @@ async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now()
   }catch{return [];}
  }));
  const all=found.flat();
- discoveryCache.set(key,{at:now,profiles:all});
+ if(all.length)discoveryCache.set(key,{at:now,profiles:all});
  return chooseBestQuant(all,policy);
 }
 
