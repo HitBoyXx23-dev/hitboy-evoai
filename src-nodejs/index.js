@@ -1,4 +1,4 @@
-import {largeProfiles,fallbackProfiles,chooseLarge,calibrate} from './quality.js';
+import {largeProfiles,fallbackProfiles,chooseLarge,calibrate,modelMemoryPolicy} from './quality.js';
 import {autoPrepareLanguage} from "./auto-provision.js";
 import {readProviders,providerRouter} from "./provider-router.js";
 import {autoLanguageRouter,createLocalAssetVerifier,inferLanguageRole} from './auto-language.js';
@@ -34,7 +34,6 @@ import {readFile} from 'node:fs/promises';
 import {createInterface} from 'node:readline/promises';
 import {config} from './config.js';
 import {memoryPlan} from './memory.js';
-import {modelMemoryPolicy} from './quality.js';
 import {runtimePool} from './runtime-pool.js';
 import {conversation} from './conversation.js';
 const cfg=config();
