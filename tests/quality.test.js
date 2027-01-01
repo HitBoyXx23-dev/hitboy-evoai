@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles,modelMemoryPolicy} from '../src-nodejs/quality.js';
+import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles,isMainLanguageModelGGUF,modelMemoryPolicy} from '../src-nodejs/quality.js';
 
 const GiB=2**30;
 const noNetwork=async()=>({ok:false,status:503});
@@ -136,4 +136,33 @@ test('ordinary greetings never trigger uncensored model discovery',async()=>{
  const selected=await chooseLarge('text','hi',{available:48*GiB,total:64*GiB,fetcher});
  assert.ok(selected.every(p=>p.family!=='community-low-refusal'));
  assert.ok(calls.every(url=>!url.includes('abliterated')&&!url.includes('uncensored')&&!url.includes('heretic')));
+});
+
+test('GGUF discovery excludes mmproj and other auxiliary vision assets',()=>{
+ for(const filename of [
+  'Muse-Glimmer-1.5-30B-Uncensored.mmproj-f16.gguf',
+  'mmproj-model-bf16.gguf',
+  'vision-projector-Q8_0.gguf',
+  'clip-model-f16.gguf',
+  'image-encoder-Q4_K_M.gguf',
+  'adapter-Q4_K_M.gguf',
+  'model-lora-Q4_K_M.gguf'
+ ])assert.equal(isMainLanguageModelGGUF(filename),false,filename);
+ assert.equal(isMainLanguageModelGGUF('Qwen3-4B-Instruct-Q4_K_M.gguf'),true);
+ assert.equal(isMainLanguageModelGGUF('model-Q5_K_M.gguf'),true);
+});
+
+test('uncensored model discovery chooses the actual language GGUF, not its mmproj',async()=>{
+ clearModelDiscoveryCache();
+ const fetcher=async()=>({ok:true,async json(){return {
+  sha:'a'.repeat(40),
+  siblings:[
+   {rfilename:'Muse-Glimmer-1.5-30B-Uncensored.mmproj-f16.gguf',size:3671*1024*1024,lfs:{sha256:'b'.repeat(64)}},
+   {rfilename:'Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf',size:16*1024*1024*1024,lfs:{sha256:'c'.repeat(64)}}
+  ]
+ };}});
+ const found=await discoverUncensoredProfiles('text',{available:48*GiB,total:64*GiB,fetcher,now:Date.now()+3*60*60*1000});
+ assert.ok(found.length>0);
+ assert.ok(found.every(p=>!/(mmproj|projector|clip)/i.test(p.filename)));
+ assert.ok(found.some(p=>p.filename.includes('Q4_K_M')));
 });
