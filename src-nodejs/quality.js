@@ -69,7 +69,7 @@ export async function discoverAdaptiveProfiles(kind,{available=os.freemem(),tota
 export async function chooseLarge(kind,question,{available=os.freemem(),total=os.totalmem(),scores={},fetcher=fetch}={}){
  const policy=modelMemoryPolicy({total,available});
  const lowMemory=policy.tier==='under-1b';
- const explicitLowRefusal=process.env.EVOAI_MODEL_PREFERENCE==='uncensored'||/\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\b/i.test(question);
+ const explicitLowRefusal=/\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\b/i.test(question);
  const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy));
  if(lowMemory){
   if(!small.length)throw Error('This host has '+(total/GiB).toFixed(1)+' GiB RAM. EvoAI requires a model below 1B parameters on systems with 8 GiB RAM or less, but no eligible small checkpoint fits current free memory.');
