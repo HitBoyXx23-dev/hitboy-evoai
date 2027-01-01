@@ -27,13 +27,13 @@ test('reports the minimum requirement only when no supported model fits',async()
  clearModelDiscoveryCache();
  await assert.rejects(
   ()=>chooseLarge('text','Hello',{available:400*1024*1024,total:2*GiB,fetcher:noNetwork}),
-  /smallest supported checkpoint and runtime reserve/
+  /no eligible small checkpoint fits/
  );
 });
 
 test('prefers the large model when it fits and preserves fallback candidates',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('coding','Write a JavaScript function',{available:24*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('coding','Write a JavaScript function',{available:24*GiB,total:64*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'qwen25-coder32');
  assert.ok(selected.some(p=>p.id==='local-qwen25-coder'));
 });
@@ -47,7 +47,7 @@ test('discovers a pinned single-file GGUF with SHA-256 metadata',async()=>{
    siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'b'.repeat(64)}}]
   };}
  });
- const found=await discoverUncensoredProfiles('text',{available:6*GiB,total:8*GiB,fetcher,now:Date.now()+60*60*1000});
+ const found=await discoverUncensoredProfiles('text',{available:48*GiB,total:64*GiB,fetcher,now:Date.now()+60*60*1000});
  assert.ok(found.length>0);
  assert.equal(found[0].quant,'Q4_K_M');
  assert.equal(found[0].sha256,'b'.repeat(64));
@@ -59,7 +59,7 @@ test('does not discover files without a verifiable SHA-256',async()=>{
  const fetcher=async()=>({ok:true,async json(){return {
   sha:'a'.repeat(40),siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024}]
  };}});
- const found=await discoverUncensoredProfiles('text',{available:6*GiB,total:8*GiB,fetcher,now:Date.now()+2*60*60*1000});
+ const found=await discoverUncensoredProfiles('text',{available:48*GiB,total:64*GiB,fetcher,now:Date.now()+2*60*60*1000});
  assert.equal(found.length,0);
 });
 
