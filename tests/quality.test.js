@@ -103,3 +103,25 @@ test('low-memory coding routing never returns a 1B or larger model',async()=>{
  assert.ok(selected.length>0);
  assert.ok(selected.every(p=>p.parametersB<1));
 });
+
+test('9 GiB hosts discover and select only 1B+ GGUF checkpoints',async()=>{
+ clearModelDiscoveryCache();
+ const fetcher=async()=>({ok:true,async json(){return {
+  sha:'e'.repeat(40),
+  siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'f'.repeat(64)}}]
+ };}});
+ const selected=await chooseLarge('text','hi',{available:7*GiB,total:9*GiB,fetcher});
+ assert.ok(selected.length>0);
+ assert.ok(selected.every(p=>p.parametersB>=1));
+ assert.ok(selected[0].parametersB>=1);
+});
+
+test('low-memory explicit uncensored wording does not bypass the sub-1B policy',async()=>{
+ clearModelDiscoveryCache();
+ const fetcher=async()=>({ok:true,async json(){return {
+  sha:'e'.repeat(40),
+  siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'f'.repeat(64)}}]
+ };}});
+ const selected=await chooseLarge('text','use an uncensored model',{available:6*GiB,total:8*GiB,fetcher});
+ assert.ok(selected.every(p=>p.parametersB<1));
+});
