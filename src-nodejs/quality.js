@@ -96,7 +96,8 @@ import {benchmark} from './benchmark.js';
 export async function calibrate(kind,cases,{verify,generate,close}){
  if(!['text','coding'].includes(kind))throw Error('Use text or coding');
  const records={};
- for(const p of profiles.filter(p=>p.roles.includes(kind))){
+ const policy=modelMemoryPolicy();
+ for(const p of profiles.filter(p=>p.roles.includes(kind)&&fitProfile({...p,parametersB:p.parametersB??(p.id.includes('72')?72:32)},policy))){
   let asset;
   try{asset=await verify(p);}catch(e){if(e.code==='ENOENT')continue;throw e;}
   try{
