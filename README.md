@@ -149,9 +149,15 @@ Routing is based on available eligible models and configured policy. It is not a
 
 ### Model candidates versus integrated models
 
-The project maintains a broader model-options catalog. A candidate appearing in that catalog does not mean its weights, runtime, or inference path are installed or supported.
+The project maintains a broader model-options catalog, including a curated low-refusal / uncensored / abliterated text-model registry. When a request explicitly asks for an uncensored or less restrictive model, EvoAI checks the allow-listed Hugging Face repositories, reads their current GGUF file metadata, and selects a compatible quantized file that fits the available host-memory budget. It downloads only the selected checkpoint, verifies its published SHA-256, and tries another eligible candidate if loading fails. Discovery metadata is cached for 30 minutes.
 
-The current release does **not** claim 21+ fully working models in every category, automatic extraction of the best components from 21+ models, or universal cross-architecture model fusion.
+The initial allowlist includes Qwen Heretic, Llama Abliterated, Dolphin, Gemma Abliterated, Qwen Abliterated, Muse Glimmer, and DeepSeek-R1 Distill variants. Use `/model-options uncensored` to inspect the catalog. These are community model labels, not independent guarantees of behavior or quality. Review each model card, license, and provenance before downloading.
+
+For supported GGUF files, the runtime uses memory mapping and configurable GPU-layer offload. This lets the operating system page model data as needed and lets some layers remain in host RAM rather than GPU memory. Supported MoE architectures can route active experts at inference time. These are runtime and quantization optimizations, not arbitrary removal of dense-model weights.
+
+**Important limitations:** the first implementation auto-discovers single-file GGUF quantizations with verifiable SHA-256 metadata. Split GGUF repositories, non-GGUF formats, arbitrary layer extraction, cross-model weight mixing, and every architecture in the community catalog are not automatically supported. A split checkpoint generally requires all shards for the selected quantization. A catalog entry is not proof that the runtime can load it.
+
+The current release does **not** claim 21+ fully working models in every category, automatic extraction of arbitrary components from 21+ models, or universal cross-architecture model fusion.
 
 ## Model calibration
 
