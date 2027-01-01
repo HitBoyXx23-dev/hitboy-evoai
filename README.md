@@ -18,6 +18,7 @@ HitBoy EvoAI is an experimental AI application focused on running models locally
 - [Getting started](#getting-started)
 - [Using EvoAI](#using-evoai)
 - [Automatic model routing](#automatic-model-routing)
+- [Performance and memory management](#performance-and-memory-management)
 - [Model calibration](#model-calibration)
 - [Media and multimodal tools](#media-and-multimodal-tools)
 - [Configuration](#configuration)
@@ -158,6 +159,20 @@ For supported GGUF files, the runtime uses memory mapping and configurable GPU-l
 **Important limitations:** the first implementation auto-discovers single-file GGUF quantizations with verifiable SHA-256 metadata. Split GGUF repositories, non-GGUF formats, arbitrary layer extraction, cross-model weight mixing, and every architecture in the community catalog are not automatically supported. A split checkpoint generally requires all shards for the selected quantization. A catalog entry is not proof that the runtime can load it.
 
 The current release does **not** claim 21+ fully working models in every category, automatic extraction of arbitrary components from 21+ models, or universal cross-architecture model fusion.
+
+## Performance and memory management
+
+The 1.0.0-rc.7 candidate includes adaptive inference allocation:
+
+- Memory planning reserves host RAM for the operating system and native runtime before sizing inference.
+- Context size scales from 1,024 to 4,096 tokens based on available headroom.
+- Batch size scales from 4 to 32 based on available headroom.
+- If model/context allocation fails, the loader retries smaller context and batch combinations before moving to a lower GPU-layer configuration.
+- GGUF model files use memory mapping where supported, avoiding an unnecessary eager copy of the complete checkpoint into application-managed buffers.
+- The runtime pool keeps one model resident at a time to avoid holding multiple full checkpoints in memory.
+- Automatic model provisioning downloads only the selected checkpoint rather than the entire candidate catalog.
+
+These are allocation and throughput optimizations, not a guarantee of a particular tokens-per-second result. Actual performance depends on the selected model, quantization, CPU, GPU, drivers, RAM bandwidth, and context length. Compare results with the included benchmark command on the target machine.
 
 ## Model calibration
 
