@@ -1,9 +1,14 @@
 import os from 'node:os';
 import profiles from './large.json' with {type:'json'};
-import {needsCollaboration} from './auto-language.js';
+import {autoProfiles,needsCollaboration} from './auto-language.js';
 export const largeProfiles=profiles;
+export const fallbackProfiles=autoProfiles;
 
-// Reserve room for KV cache, runtime and OS. Count host memory only.
+const GiB=2**30;
+const RUNTIME_RESERVE=4*GiB;
+
+// Prefer large checkpoints when they fit. Otherwise use a verified lightweight
+// checkpoint instead of failing before the local router can attempt a fallback.
 export function chooseLarge(kind,question,{available=os.freemem(),scores={}}={}){
  const complex=needsCollaboration(question);
  const ranked=profiles.filter(p=>p.roles.includes(kind)).map(p=>{
@@ -12,8 +17,16 @@ export function chooseLarge(kind,question,{available=os.freemem(),scores={}}={})
    Number.isFinite(record?.ms)&&record.ms>0;
   return {p,measured,score:measured?record.score:0,ms:measured?record.ms:Infinity};
  });
- const fit=ranked.filter(x=>x.p.bytes+4*2**30<=available);
- if(!fit.length)throw Error('No large '+kind+' model fits available host RAM. Free at least '+Math.ceil(Math.min(...ranked.map(x=>x.p.bytes))/2**30+4)+' GiB before retrying.');
+ const fit=ranked.filter(x=>x.p.bytes+RUNTIME_RESERVE<=available);
+ if(!fit.length){
+  const lightweight=autoProfiles.filter(p=>p.roles.includes(kind)&&p.bytes+RUNTIME_RESERVE<=available);
+  if(lightweight.length)return [lightweight[0]];
+  const smallest=[...ranked.map(x=>x.p),...autoProfiles.filter(p=>p.roles.includes(kind))]
+   .reduce((a,b)=>!a||b.bytes<a.bytes?b:a,null);
+  if(!smallest)throw Error('No supported local model is configured for '+kind+'.');
+  const required=Math.ceil((smallest.bytes+RUNTIME_RESERVE)/GiB);
+  throw Error('Not enough free host RAM for a '+kind+' model. EvoAI needs at least '+required+' GiB free for its smallest supported checkpoint and runtime reserve. Close memory-heavy applications or use a machine with more RAM, then retry.');
+ }
  const best=Math.max(...fit.map(x=>x.score));
  const eligible=fit.filter(x=>!fit.some(y=>y.measured)||(x.measured&&x.score>=best-(complex?0:2)));
  eligible.sort((a,b)=>a.ms-b.ms||(complex?b.p.bytes-a.p.bytes:a.p.bytes-b.p.bytes));
