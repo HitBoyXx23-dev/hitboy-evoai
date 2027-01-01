@@ -1,4 +1,4 @@
-import {chooseLarge} from './quality.js';
+import {chooseLarge,isMainLanguageModelGGUF} from './quality.js';
 import {createLocalAssetVerifier} from './auto-language.js';
 import {checkImageSpace} from './image-health.js';
 import {createHash} from 'node:crypto';
