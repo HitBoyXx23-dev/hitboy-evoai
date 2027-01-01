@@ -83,8 +83,10 @@ const LIGHT_REQUEST_MAX_BYTES=2_000_000_000;
 export async function chooseLarge(kind,question,{available=os.freemem(),total=os.totalmem(),scores={},fetcher=fetch}={}){
  const policy=modelMemoryPolicy({total,available});
  const lowMemory=policy.tier==='under-1b';
- const explicitLowRefusal=/^\/uncensored(?:\s|$)/i.test(question.trim());
- const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy));
+ const explicitLowRefusal=/^\\/uncensored(?:\\s|$)/i.test(question.trim());
+ const lightweight=isLightweightRequest(question);
+ const maxBytes=lightweight?LIGHT_REQUEST_MAX_BYTES:Infinity;
+ const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy)&&p.bytes<=maxBytes);
  if(lowMemory){
   if(!small.length)throw Error('This host has '+(total/GiB).toFixed(1)+' GiB RAM. EvoAI requires a model below 1B parameters on systems with 8 GiB RAM or less, but no eligible small checkpoint fits current free memory.');
   const orderedSmall=small.sort((a,b)=>{const roleRank=p=>kind==='coding'&&/coder/i.test(p.id)?1:0;return roleRank(b)-roleRank(a)||a.bytes-b.bytes;});
