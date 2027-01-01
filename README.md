@@ -141,13 +141,16 @@ EvoAI separates language requests into roles such as general text and coding.
 
 The current default routing behavior is:
 
-- General text starts with Qwen2.5 32B when no calibration results are available.
+- Greetings and simple factual prompts use one compact 1B+ checkpoint (maximum 2.0 GB download on hosts above 8 GiB RAM); EvoAI does not provision a 7B/32B model for `hi`.
+- Longer or explicitly complex requests use the larger-model route when resources permit.
 - Straightforward coding prefers Qwen2.5 Coder 32B.
 - More complex requests can use a 72B checkpoint when the required resources are available.
 - Eligible local checkpoints are verified before use.
 - Configured external providers can override local routing according to provider configuration.
 
 Routing is based on available eligible models and configured policy. It is not a claim that EvoAI has benchmarked every model in its research catalog.
+
+For a compact request, EvoAI filters the adaptive registry by the 2.0 GB checkpoint-download ceiling, selects the smallest eligible model, and returns only that one candidate. This avoids downloading multiple fallback checkpoints for a greeting. GGUF is still a complete-file format in this path: EvoAI downloads the selected compact GGUF in full, not arbitrary slices of a larger model. Runtime RAM depends on the model, context length, KV cache, and backend; a sub-2 GB download does not guarantee less than 1 GB of RAM use.
 
 ### Model candidates versus integrated models
 
