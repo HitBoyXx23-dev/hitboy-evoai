@@ -83,10 +83,6 @@
     {
       "id": "guoyww/animatediff-motion-adapter-v1-5-2",
       "status": "candidate; repository and runtime unverified"
-    },
-    {
-      "id": "Lightricks/LTX-2",
-      "status": "research candidate only, unverified"
     }
   ],
   "music": [
@@ -173,10 +169,6 @@
     {
       "id": "Xenova/musicgen-small",
       "status": "candidate; repository and runtime unverified"
-    },
-    {
-      "id": "ACE-Music/acestep-v15-base",
-      "status": "research candidate only, unverified"
     }
   ],
   "speech": [
@@ -263,10 +255,6 @@
     {
       "id": "microsoft/VibeVoice-1.5B",
       "status": "candidate; repository and runtime unverified"
-    },
-    {
-      "id": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
-      "status": "research candidate only, unverified"
     }
   ],
   "transcribe": [
@@ -353,10 +341,6 @@
     {
       "id": "facebook/wav2vec2-large-960h-lv60-self",
       "status": "candidate; repository and runtime unverified"
-    },
-    {
-      "id": "Qwen/Qwen3-ASR-1.7B",
-      "status": "research candidate only, unverified"
     }
   ],
   "image": [
@@ -443,10 +427,6 @@
     {
       "id": "HiDream-ai/HiDream-I1-Fast",
       "status": "candidate; repository and runtime unverified"
-    },
-    {
-      "id": "Qwen/Qwen-Image-Edit-2509",
-      "status": "research candidate only, unverified"
     }
   ],
   "vision": [
@@ -533,10 +513,6 @@
     {
       "id": "llava-hf/llava-1.5-13b-hf",
       "status": "candidate; repository and runtime unverified"
-    },
-    {
-      "id": "Qwen/Qwen3-VL-235B-A22B-Instruct",
-      "status": "research candidate only, unverified"
     }
   ],
   "text": [
@@ -623,10 +599,6 @@
     {
       "id": "meta-llama/Llama-3.1-405B-Instruct",
       "status": "research candidate, inference unverified"
-    },
-    {
-      "id": "mistralai/Mistral-Large-Instruct-2411",
-      "status": "research candidate, inference unverified"
     }
   ],
   "coding": [
@@ -712,10 +684,6 @@
     },
     {
       "id": "zai-org/GLM-4.7",
-      "status": "research candidate, inference unverified"
-    },
-    {
-      "id": "zai-org/GLM-5",
       "status": "research candidate, inference unverified"
     }
   ],
@@ -805,10 +773,6 @@
     },
     {
       "id": "facebook/sam-3d-objects",
-      "status": "research candidate only, unverified"
-    },
-    {
-      "id": "facebook/sam-3d-body-dinov3",
       "status": "research candidate only, unverified"
     }
   ],
