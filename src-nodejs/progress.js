@@ -27,7 +27,7 @@ export function renderDownloadProgress(event){
  }
  const line=formatDownloadProgress(event);
  if(process.stdout.isTTY){
-  process.stdout.write('\\r\\x1b[2K'+line);
+  process.stdout.write('\r\x1b[2K'+line);
   if(event.type==='done'){process.stdout.write('\\n');lastNonTtyBucket.delete(event.filename);}
   return;
  }
