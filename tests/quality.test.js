@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles,isMainLanguageModelGGUF,modelMemoryPolicy} from '../src-nodejs/quality.js';
+import {installPinned} from '../src-nodejs/install-pinned.js';
 
 const GiB=2**30;
 const noNetwork=async()=>({ok:false,status:503});
@@ -175,4 +176,11 @@ test('natural-language mentions do not enable the uncensored registry',async()=>
  };}};};
  await chooseLarge('text','Please use an uncensored model',{available:48*GiB,total:64*GiB,fetcher});
  assert.ok(calls.every(url=>!url.includes('abliterated')&&!url.includes('uncensored')&&!url.includes('heretic')));
+});
+
+test('installer rejects a CLIP projector even if a bad profile is supplied',async()=>{
+ await assert.rejects(()=>installPinned({
+  id:'bad-projector',repo:'example/model',revision:'a'.repeat(40),
+  filename:'mmproj-model-bf16.gguf',bytes:1024,sha256:'b'.repeat(64)
+ }),/Invalid pinned model profile/);
 });
