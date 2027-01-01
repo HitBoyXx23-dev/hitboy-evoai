@@ -60,7 +60,7 @@ export async function chooseLarge(kind,question,{available=os.freemem(),scores={
  const lightweight=autoProfiles.filter(p=>p.roles.includes(kind)&&p.bytes+RUNTIME_RESERVE<=available);
  let community=[];
  try{community=await discoverUncensoredProfiles(kind,{available,fetcher});}catch{}
- const explicitLowRefusal=/\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\b/i.test(question);
+ const explicitLowRefusal=process.env.EVOAI_MODEL_PREFERENCE==='uncensored'||/\\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\\b/i.test(question);
  const communitySorted=community.sort((a,b)=>b.parametersB-a.parametersB||b.priority-a.priority);
  if(explicitLowRefusal&&communitySorted.length)return [...communitySorted,...fit.sort((a,b)=>b.p.bytes-a.p.bytes).map(x=>x.p),...lightweight];
  if(fit.length){
