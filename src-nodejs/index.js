@@ -34,11 +34,17 @@ import {readFile} from 'node:fs/promises';
 import {createInterface} from 'node:readline/promises';
 import {config} from './config.js';
 import {memoryPlan} from './memory.js';
+import {modelMemoryPolicy} from './quality.js';
 import {runtimePool} from './runtime-pool.js';
 import {conversation} from './conversation.js';
 const cfg=config();
 const scores=await readFile("quality-scores.json","utf8").then(JSON.parse).catch(e=>{if(e.code!=="ENOENT")throw e;return {};});
-const models=largeProfiles.map(p=>({id:p.id,repo:p.repo,tasks:p.roles}));
+const modelPolicy=modelMemoryPolicy();
+const eligibleProfiles=[...largeProfiles,...fallbackProfiles].filter(p=>{
+ const parametersB=p.parametersB??(p.id.includes('72')?72:32);
+ return parametersB>=modelPolicy.minParametersB&&parametersB<modelPolicy.maxParametersB;
+});
+const models=eligibleProfiles.map(p=>({id:p.id,repo:p.repo,tasks:p.roles,parametersB:p.parametersB??(p.id.includes('72')?72:32)}));
 let llamaBackend='not loaded',runtime;
 const getLanguageAPI=languageDependency();
 function getRuntime(){
@@ -76,7 +82,7 @@ async function run(asset,prompt,options){
 }
 const localRouter=autoLanguageRouter({
  prepare:autoPrepareLanguage(),
- profiles:[...largeProfiles,...fallbackProfiles],choose:(kind,q)=>chooseLarge(kind,q,{scores}),autoCollaborate:false,
+ profiles:eligibleProfiles,choose:(kind,q)=>chooseLarge(kind,q,{scores}),autoCollaborate:false,
  generate:(asset,q,o)=>generateVisible((selected,text,options)=>run(selected,text,options),asset,q,o),
  onSelected:r=>console.log('Automatic '+r.kind+' model: '+r.selected+(r.synthesized?' (collaboration: '+r.contributors.join(', ')+')':'')+(r.attempts.length?' (after '+r.attempts.map(x=>x.id+': '+x.state).join(', ')+')':'')),
 });
