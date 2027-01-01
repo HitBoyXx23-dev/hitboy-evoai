@@ -125,3 +125,15 @@ test('low-memory explicit uncensored wording does not bypass the sub-1B policy',
  const selected=await chooseLarge('text','use an uncensored model',{available:6*GiB,total:8*GiB,fetcher});
  assert.ok(selected.every(p=>p.parametersB<1));
 });
+
+test('ordinary greetings never trigger uncensored model discovery',async()=>{
+ clearModelDiscoveryCache();
+ const calls=[];
+ const fetcher=async url=>{calls.push(url);return {ok:true,async json(){return {
+  sha:'e'.repeat(40),
+  siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'f'.repeat(64)}}]
+ };}};};
+ const selected=await chooseLarge('text','hi',{available:48*GiB,total:64*GiB,fetcher});
+ assert.ok(selected.every(p=>p.family!=='community-low-refusal'));
+ assert.ok(calls.every(url=>!url.includes('abliterated')&&!url.includes('uncensored')&&!url.includes('heretic')));
+});
