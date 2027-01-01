@@ -4,7 +4,7 @@
 
 HitBoy EvoAI is an experimental AI application focused on running models locally, choosing an appropriate model for each request, and bringing text, coding, and media workflows into one interface.
 
-> **Current release:** `1.0.0-rc.5`  
+> **Current release:** `1.0.0-rc.7`  
 > **Status:** Release candidate. Not a stable 1.0.0 release.
 
 [Repository](https://github.com/HitBoyXx23-dev/hitboy-evoai) · [Issues](https://github.com/HitBoyXx23-dev/hitboy-evoai/issues) · [Releases](https://github.com/HitBoyXx23-dev/hitboy-evoai/releases)
@@ -280,7 +280,7 @@ Review each model's license and terms before downloading, using, or redistributi
 
 ## Project status
 
-**HitBoy EvoAI 1.0.0-rc.5 is a release candidate.**
+**HitBoy EvoAI 1.0.0-rc.7 is a release candidate.**
 
 The active implementation is in `src-nodejs/`. A future Rust/Hust implementation and a Windows application are not represented as completed deliverables in this release.
 
