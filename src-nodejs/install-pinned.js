@@ -6,7 +6,7 @@ import {mkdir,mkdtemp,open,link,rm} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 export async function installPinned(p,{root=resolve('models'),fetcher=fetch,signal,onProgress=()=>{}}={}){
- if(!/^[\w.-]+\.gguf$/.test(p.filename)||!/^[\w.-]+\/[\w.-]+$/.test(p.repo)||!/^\w{40}$/.test(p.revision)||!Number.isSafeInteger(p.bytes)||p.bytes<1||!(/^[a-f0-9]{64}$/).test(p.sha256))throw Error('Invalid pinned model profile');
+ if(!isMainLanguageModelGGUF(p.filename)||!/^[\w.-]+\.gguf$/.test(p.filename)||!/^[\w.-]+\/[\w.-]+$/.test(p.repo)||!/^\w{40}$/.test(p.revision)||!Number.isSafeInteger(p.bytes)||p.bytes<1||!(/^[a-f0-9]{64}$/).test(p.sha256))throw Error('Invalid pinned model profile');
  await mkdir(root,{recursive:true});const destination=resolve(root,p.filename);const verify=createLocalAssetVerifier({root,env:{}});
  try{await verify(p,signal);return {path:destination,state:'already verified'};}catch(e){if(e.code!=='ENOENT')throw Error('Existing model is not the pinned asset; move it aside first.');}
  await checkImageSpace(root,p.bytes);
