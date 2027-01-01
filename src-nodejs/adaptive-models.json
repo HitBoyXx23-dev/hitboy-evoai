@@ -1,0 +1,90 @@
+[
+  {
+    "id": "qwen3-1.7b",
+    "repo": "Qwen/Qwen3-1.7B-GGUF",
+    "parametersB": 1.7,
+    "roles": [
+      "text"
+    ],
+    "tags": [
+      "general"
+    ],
+    "priority": 80
+  },
+  {
+    "id": "qwen25-coder-1.5b",
+    "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+    "parametersB": 1.5,
+    "roles": [
+      "coding"
+    ],
+    "tags": [
+      "coding"
+    ],
+    "priority": 85
+  },
+  {
+    "id": "smollm2-1.7b",
+    "repo": "HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF",
+    "parametersB": 1.7,
+    "roles": [
+      "text",
+      "coding"
+    ],
+    "tags": [
+      "general",
+      "small"
+    ],
+    "priority": 75
+  },
+  {
+    "id": "qwen3-4b",
+    "repo": "Qwen/Qwen3-4B-GGUF",
+    "parametersB": 4,
+    "roles": [
+      "text",
+      "coding"
+    ],
+    "tags": [
+      "general",
+      "reasoning"
+    ],
+    "priority": 90
+  },
+  {
+    "id": "qwen25-coder-3b",
+    "repo": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
+    "parametersB": 3,
+    "roles": [
+      "coding"
+    ],
+    "tags": [
+      "coding"
+    ],
+    "priority": 88
+  },
+  {
+    "id": "qwen25-7b",
+    "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+    "parametersB": 7,
+    "roles": [
+      "text"
+    ],
+    "tags": [
+      "general"
+    ],
+    "priority": 70
+  },
+  {
+    "id": "qwen25-coder-7b",
+    "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+    "parametersB": 7,
+    "roles": [
+      "coding"
+    ],
+    "tags": [
+      "coding"
+    ],
+    "priority": 82
+  }
+]
