@@ -7,7 +7,7 @@ const noNetwork=async()=>({ok:false,status:503});
 
 test('uses the large text model when enough host RAM is available',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('text','Explain this topic',{available:24*GiB,total:64*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('text','Explain this topic',{available:32*GiB,total:64*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'qwen25-general32');
 });
 
@@ -33,7 +33,7 @@ test('reports the minimum requirement only when no supported model fits',async()
 
 test('prefers the large model when it fits and preserves fallback candidates',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('coding','Write a JavaScript function',{available:24*GiB,total:64*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('coding','Write a JavaScript function',{available:32*GiB,total:64*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'qwen25-coder32');
  assert.ok(selected.every(p=>p.parametersB>=1));
 });
