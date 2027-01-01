@@ -13,11 +13,19 @@ const QUANT_RANK={Q2_K:1,Q3_K_S:2,Q3_K_M:3,Q3_K_L:4,Q4_0:4,Q4_K_S:5,Q4_K_M:6,Q4_
 const discoveryCache=new Map();
 const quantOf=name=>Object.keys(QUANT_RANK).sort((a,b)=>b.length-a.length).find(q=>new RegExp('(?:^|[-_.])'+q+'(?:[-_.]|$)','i').test(name.toUpperCase()))??null;
 const shaOf=file=>file.lfs?.sha256??(file.lfs?.oid?.startsWith('sha256:')?file.lfs.oid.slice(7):null);
+function fittingCommunityProfiles(profiles,available){
+ const groups=new Map();
+ for(const p of profiles.filter(x=>x.bytes+RUNTIME_RESERVE<=available)){
+  const current=groups.get(p.id);
+  if(!current||QUANT_RANK[p.quant]>QUANT_RANK[current.quant])groups.set(p.id,p);
+ }
+ return [...groups.values()];
+}
 
 export async function discoverUncensoredProfiles(kind,{available=os.freemem(),fetcher=fetch,now=Date.now()}={}){
  const cacheKey=kind;
  const cached=discoveryCache.get(cacheKey);
- if(cached&&now-cached.at<30*60*1000)return cached.profiles.filter(p=>p.bytes+RUNTIME_RESERVE<=available);
+ if(cached&&now-cached.at<30*60*1000)return fittingCommunityProfiles(cached.profiles,available);
  const candidates=registry.filter(item=>item.roles.includes(kind));
  const found=await Promise.all(candidates.map(async item=>{
   try{
@@ -28,17 +36,14 @@ export async function discoverUncensoredProfiles(kind,{available=os.freemem(),fe
    const files=data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\d{5}-of-\d{5}\.gguf$/i.test(f.rfilename))
     .map(f=>({name:f.rfilename,bytes:f.size,sha256:shaOf(f),quant:quantOf(f.rfilename)}))
     .filter(f=>Number.isSafeInteger(f.bytes)&&f.bytes>0&&/^[a-f0-9]{64}$/i.test(f.sha256??'')&&f.quant&&QUANT_RANK[f.quant]);
-   const fitting=files.filter(f=>f.bytes+RUNTIME_RESERVE<=available).sort((a,b)=>QUANT_RANK[b.quant]-QUANT_RANK[a.quant]||a.bytes-b.bytes);
-   if(!fitting.length)return null;
-   const file=fitting[0];
-   return Object.freeze({id:'community-'+item.id,repo:item.repo,revision:data.sha,filename:file.name,bytes:file.bytes,sha256:file.sha256.toLowerCase(),
+   return files.map(file=>Object.freeze({id:'community-'+item.id,repo:item.repo,revision:data.sha,filename:file.name,bytes:file.bytes,sha256:file.sha256.toLowerCase(),
     roles:item.roles,parametersB:item.parametersB,variable:'EVOAI_COMMUNITY_'+item.id.toUpperCase().replace(/[^A-Z0-9]+/g,'_'),
-    family:'community-low-refusal',tags:item.tags,priority:item.priority,quant:file.quant});
+    family:'community-low-refusal',tags:item.tags,priority:item.priority,quant:file.quant}));
   }catch{return null;}
  }));
- const profilesFound=found.filter(Boolean);
+ const profilesFound=found.flat().filter(Boolean);
  discoveryCache.set(cacheKey,{at:now,profiles:profilesFound});
- return profilesFound;
+ return fittingCommunityProfiles(profilesFound,available);
 }
 
 // Metadata discovery is allow-listed. Only single-file GGUF checkpoints with a
