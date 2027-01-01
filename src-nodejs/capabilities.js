@@ -161,6 +161,16 @@ export const areas = {
     "Qwen/Qwen3-14B",
     "microsoft/phi-4-mini-instruct"
   ],
+  "uncensored": [
+    "bartowski/p-e-w_Qwen3-4B-Instruct-2507-heretic-GGUF",
+    "mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF",
+    "CognitiveComputations/Dolphin3.0-Llama3.1-8B-GGUF",
+    "bartowski/Qwen2.5-Coder-14B-Instruct-abliterated-GGUF",
+    "huihui-ai/Huihui-gemma-4-12B-it-abliterated-GGUF",
+    "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+    "mradermacher/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+    "bartowski/DeepSeek-R1-Distill-Qwen-32B-abliterated-GGUF"
+  ],
   "audio": [
     "openai/whisper-large-v3",
     "Qwen/Qwen2.5-Omni-7B",
