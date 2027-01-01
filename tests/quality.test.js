@@ -1,32 +1,64 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chooseLarge} from '../src-nodejs/quality.js';
+import {chooseLarge,clearModelDiscoveryCache,discoverUncensoredProfiles} from '../src-nodejs/quality.js';
 
 const GiB=2**30;
+const noNetwork=async()=>({ok:false,status:503});
 
-test('uses the large text model when enough host RAM is available',()=>{
- const [selected]=chooseLarge('text','Explain this topic',{available:24*GiB});
- assert.equal(selected.id,'qwen25-general32');
+test('uses the large text model when enough host RAM is available',async()=>{
+ clearModelDiscoveryCache();
+ const selected=await chooseLarge('text','Explain this topic',{available:24*GiB,fetcher:noNetwork});
+ assert.equal(selected[0].id,'qwen25-general32');
 });
 
-test('falls back to a lightweight text model when large checkpoints do not fit',()=>{
- const [selected]=chooseLarge('text','Explain this topic',{available:16*GiB});
- assert.equal(selected.id,'local-smollm2-360m');
+test('falls back to a lightweight text model when large checkpoints do not fit',async()=>{
+ clearModelDiscoveryCache();
+ const selected=await chooseLarge('text','Explain this topic',{available:16*GiB,fetcher:noNetwork});
+ assert.equal(selected[0].id,'local-smollm2-360m');
 });
 
-test('falls back to the lightweight coding model when large checkpoints do not fit',()=>{
- const [selected]=chooseLarge('coding','Write a JavaScript function',{available:16*GiB});
- assert.equal(selected.id,'local-qwen25-coder');
+test('falls back to the lightweight coding model when large checkpoints do not fit',async()=>{
+ clearModelDiscoveryCache();
+ const selected=await chooseLarge('coding','Write a JavaScript function',{available:16*GiB,fetcher:noNetwork});
+ assert.equal(selected[0].id,'local-qwen25-coder');
 });
 
-test('reports the real minimum requirement only when no supported model fits',()=>{
- assert.throws(
-  ()=>chooseLarge('text','Hello',{available:4*GiB}),
+test('reports the minimum requirement only when no supported model fits',async()=>{
+ clearModelDiscoveryCache();
+ await assert.rejects(
+  ()=>chooseLarge('text','Hello',{available:4*GiB,fetcher:noNetwork}),
   /smallest supported checkpoint and runtime reserve/
  );
 });
 
-test('still prefers the large model when it fits',()=>{
- const [selected]=chooseLarge('coding','Write a JavaScript function',{available:24*GiB});
- assert.equal(selected.id,'qwen25-coder32');
+test('prefers the large model when it fits and preserves fallback candidates',async()=>{
+ clearModelDiscoveryCache();
+ const selected=await chooseLarge('coding','Write a JavaScript function',{available:24*GiB,fetcher:noNetwork});
+ assert.equal(selected[0].id,'qwen25-coder32');
+ assert.ok(selected.some(p=>p.id==='local-qwen25-coder'));
+});
+
+test('discovers a pinned single-file GGUF with SHA-256 metadata',async()=>{
+ clearModelDiscoveryCache();
+ const fetcher=async url=>({
+  ok:true,
+  async json(){return {
+   sha:'a'.repeat(40),
+   siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'b'.repeat(64)}}]
+  };}
+ });
+ const found=await discoverUncensoredProfiles('text',{available:16*GiB,fetcher,now:Date.now()+60*60*1000});
+ assert.ok(found.length>0);
+ assert.equal(found[0].quant,'Q4_K_M');
+ assert.equal(found[0].sha256,'b'.repeat(64));
+ assert.ok(found[0].revision);
+});
+
+test('does not discover files without a verifiable SHA-256',async()=>{
+ clearModelDiscoveryCache();
+ const fetcher=async()=>({ok:true,async json(){return {
+  sha:'a'.repeat(40),siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024}]
+ };}});
+ const found=await discoverUncensoredProfiles('text',{available:16*GiB,fetcher,now:Date.now()+2*60*60*1000});
+ assert.equal(found.length,0);
 });
