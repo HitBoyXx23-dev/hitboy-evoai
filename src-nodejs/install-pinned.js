@@ -1,4 +1,4 @@
-import {largeProfiles as autoProfiles} from './quality.js';
+import {largeProfiles,fallbackProfiles} from './quality.js';
 import {createLocalAssetVerifier} from './auto-language.js';
 import {checkImageSpace} from './image-health.js';
 import {createHash} from 'node:crypto';
@@ -23,5 +23,5 @@ export async function installPinned(p,{root=resolve('models'),fetcher=fetch,sign
 }
 async function main(){const args=process.argv.slice(2);if(!args.length||args.includes('--help')){console.log('npm run models:install -- <text|coding|all> --accept-download\nReview the upstream model licenses in README.md before accepting.');return;}
  const [role,...rest]=args;if(!['text','coding','all'].includes(role)||rest.length!==1||rest[0]!=='--accept-download')throw Error('Choose text, coding or all and explicitly accept the download with --accept-download');
- const selected=role==='all'?autoProfiles:[autoProfiles.find(p=>p.roles.includes(role)&&p.id.endsWith('32'))];const controller=new AbortController();const cancel=()=>controller.abort();process.once('SIGINT',cancel);try{for(const p of selected){console.log(p.id,`${Math.round(p.bytes/1e6)} MB`);console.log(await installPinned(p,{signal:controller.signal}));}}finally{process.removeListener('SIGINT',cancel);}}
+ const selected=role==='all'?largeProfiles:[fallbackProfiles.find(p=>p.roles.includes(role))];const controller=new AbortController();const cancel=()=>controller.abort();process.once('SIGINT',cancel);try{for(const p of selected){console.log(p.id,`${Math.round(p.bytes/1e6)} MB`);console.log(await installPinned(p,{signal:controller.signal}));}}finally{process.removeListener('SIGINT',cancel);}}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});
