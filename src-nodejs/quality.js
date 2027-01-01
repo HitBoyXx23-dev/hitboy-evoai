@@ -21,7 +21,7 @@ export async function discoverUncensoredProfiles(kind,{available=os.freemem(),fe
  const candidates=registry.filter(item=>item.roles.includes(kind));
  const found=await Promise.all(candidates.map(async item=>{
   try{
-   const response=await fetcher('https://huggingface.co/api/models/'+encodeURIComponent(item.repo),{signal:AbortSignal.timeout(8000)});
+   const response=await fetcher('https://huggingface.co/api/models/'+item.repo+'?blobs=true',{signal:AbortSignal.timeout(8000)});
    if(!response.ok) return null;
    const data=await response.json();
    if(typeof data.sha!=='string'||!Array.isArray(data.siblings))return null;
