@@ -23,7 +23,7 @@ export function modelMemoryPolicy({total=os.totalmem(),available=os.freemem()}={
 }
 function fitProfile(p,policy){
  const params=Number(p.parametersB);
- return Number.isFinite(params)&&params>=policy.minParametersB&&params<policy.maxParametersB&&p.bytes+256*MiB<=policy.budget;
+ return Number.isFinite(params)&&params>=policy.minParametersB&&params<policy.maxParametersB&&p.bytes+128*MiB<=policy.budget;
 }
 function chooseBestQuant(profiles,policy){
  const groups=new Map();
