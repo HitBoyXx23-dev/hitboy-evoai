@@ -4,8 +4,8 @@ import {GiB,memoryPlan,memoryWarning} from '../src-nodejs/memory.js';
 
 test('uses a conservative plan on low-memory systems',()=>{
  const plan=memoryPlan({free:8*GiB,total:16*GiB});
- assert.equal(plan.reserve,4*GiB);
- assert.equal(plan.headroom,4*GiB);
+ assert.equal(plan.reserve,16*GiB*0.18);
+ assert.equal(plan.headroom,8*GiB-plan.reserve);
  assert.equal(plan.batchSize,4);
  assert.equal(plan.contextSize,1024);
 });
@@ -31,4 +31,11 @@ test('rejects invalid memory measurements',()=>{
 test('reports memory pressure below the reserve',()=>{
  assert.equal(memoryWarning(3*GiB),true);
  assert.equal(memoryWarning(8*GiB),false);
+});
+
+test('uses a small proportional reserve and 512-token context on 2 GiB systems',()=>{
+ const plan=memoryPlan({free:1.5*GiB,total:2*GiB});
+ assert.equal(plan.reserve,512*1024*1024);
+ assert.equal(plan.contextSize,512);
+ assert.equal(plan.headroom,GiB);
 });
