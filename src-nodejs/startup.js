@@ -6,8 +6,9 @@ export function contextCandidates(requested){
  return [...new Set(values.filter(value=>Number.isInteger(value)&&value>=512))];
 }
 export function batchCandidates(requested){
+ if(!Number.isInteger(requested)||requested<1)return [];
  const values=[requested,Math.floor(requested/2),8,4];
- return [...new Set(values.filter(value=>Number.isInteger(value)&&value>=1))].sort((a,b)=>b-a);
+ return [...new Set(values.filter(value=>Number.isInteger(value)&&value>=1&&value<=requested))].sort((a,b)=>b-a);
 }
 
 export async function loadWithFallback(llama,path,cfg,plan,log=console.log){
