@@ -5,6 +5,7 @@ import {autoProfiles,needsCollaboration} from './auto-language.js';
 export const largeProfiles=profiles;
 export const fallbackProfiles=autoProfiles;
 export const uncensoredRegistry=registry;
+export function clearModelDiscoveryCache(){discoveryCache.clear();}
 
 const GiB=2**30;
 const RUNTIME_RESERVE=4*GiB;
@@ -56,15 +57,15 @@ export async function chooseLarge(kind,question,{available=os.freemem(),scores={
  try{community=await discoverUncensoredProfiles(kind,{available,fetcher});}catch{}
  const explicitLowRefusal=/\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\b/i.test(question);
  const communitySorted=community.sort((a,b)=>b.parametersB-a.parametersB||b.priority-a.priority);
- if(explicitLowRefusal&&communitySorted.length)return [communitySorted[0]];
+ if(explicitLowRefusal&&communitySorted.length)return [...communitySorted,...fit.sort((a,b)=>b.p.bytes-a.p.bytes).map(x=>x.p),...lightweight];
  if(fit.length){
   const best=Math.max(...fit.map(x=>x.score));
   const eligible=fit.filter(x=>!fit.some(y=>y.measured)||(x.measured&&x.score>=best-(complex?0:2)));
   eligible.sort((a,b)=>a.ms-b.ms||(complex?b.p.bytes-a.p.bytes:a.p.bytes-b.p.bytes));
-  return [eligible[0].p];
+  return [eligible[0].p,...communitySorted,...lightweight.filter(p=>p.id!==eligible[0].p.id)];
  }
- if(communitySorted.length)return [communitySorted[0]];
- if(lightweight.length)return [lightweight[0]];
+ if(communitySorted.length)return [...communitySorted,...lightweight];
+ if(lightweight.length)return lightweight;
  const smallest=[...large.map(x=>x.p),...autoProfiles.filter(p=>p.roles.includes(kind))]
   .reduce((a,b)=>!a||b.bytes<a.bytes?b:a,null);
  if(!smallest)throw Error('No supported local model is configured for '+kind+'.');
