@@ -92,18 +92,18 @@ npm start
 
 ### First model download
 
-The current default local language routes use larger checkpoints. On first use, EvoAI can download one complete eligible model file:
+EvoAI chooses a model based on the request and available host memory. It prefers the larger Qwen2.5 checkpoints when they fit, and automatically falls back to smaller verified checkpoints when they do not:
 
-| Route | Model size |
-| --- | ---: |
-| General text | Approximately 19.85 GB |
-| Coding | Approximately 47.42 GB |
+| Route | Preferred checkpoint | Lightweight fallback |
+| --- | --- | --- |
+| General text | Qwen2.5 32B (about 19.85 GB) | SmolLM2 360M (about 386 MB) |
+| Coding | Qwen2.5 Coder 32B (about 19.85 GB) | Qwen2.5 Coder 0.5B (about 491 MB) |
 
-The router verifies the pinned file size and SHA-256 before accepting a downloaded checkpoint. Actual storage requirements will be higher once dependencies, caches, and other assets are included.
+The 72B Qwen2.5 checkpoint can be selected for eligible complex requests when enough memory is available. EvoAI verifies pinned file size and SHA-256 before accepting a downloaded checkpoint. Actual storage requirements are higher once dependencies, caches, and other assets are included.
 
-Set `EVOAI_AUTO_INSTALL=0` to disable automatic language-model downloads.
+Set `EVOAI_AUTO_INSTALL=0` to disable automatic language-model downloads. You can also install only a lightweight route with `npm run models:install -- text --accept-download` or `npm run models:install -- coding --accept-download`.
 
-**Important:** These are large models. Check available disk space and system memory before starting. The runtime estimates a 4 GiB memory reserve in addition to the model file; GPU memory is not included in that estimate. A model being downloaded successfully does not mean your machine has enough memory to run it.
+**Memory behavior:** EvoAI estimates a 4 GiB runtime reserve in addition to each model's file size. GPU memory is not included in this host-RAM estimate. If a large model does not fit, the router tries the lightweight checkpoint instead of stopping with a large-model RAM error. If even the smallest supported model does not fit, EvoAI reports the minimum required free memory. A model being downloaded successfully does not mean your machine has enough memory to run it.
 
 ## Using EvoAI
 
