@@ -29,8 +29,8 @@ test('rejects invalid memory measurements',()=>{
 });
 
 test('reports memory pressure below the reserve',()=>{
- assert.equal(memoryWarning(3*GiB),true);
- assert.equal(memoryWarning(8*GiB),false);
+ assert.equal(memoryWarning(3*GiB,4*GiB),true);
+ assert.equal(memoryWarning(8*GiB,4*GiB),false);
 });
 
 test('uses a small proportional reserve and 512-token context on 2 GiB systems',()=>{
