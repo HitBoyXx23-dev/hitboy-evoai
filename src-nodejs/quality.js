@@ -30,18 +30,18 @@ function fitProfile(p,policy){
  const params=Number(p.parametersB);
  return Number.isFinite(params)&&params>=policy.minParametersB&&params<policy.maxParametersB&&p.bytes+128*MiB<=policy.budget;
 }
-function chooseBestQuant(profiles,policy){
+function chooseBestQuant(profiles,policy,{maxBytes=Infinity}={}){
  const groups=new Map();
- for(const p of profiles.filter(p=>fitProfile(p,policy))){
+ for(const p of profiles.filter(p=>fitProfile(p,policy)&&p.bytes<=maxBytes)){
   const old=groups.get(p.id);
   if(!old||QUANT_RANK[p.quant]>QUANT_RANK[old.quant])groups.set(p.id,p);
  }
  return [...groups.values()];
 }
-async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now(),cacheKey=kind}={}){
+async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now(),cacheKey=kind,maxBytes=Infinity}={}){
  const key=cacheKey;
  const cached=discoveryCache.get(key);
- if(cached&&now-cached.at<30*60*1000)return chooseBestQuant(cached.profiles,policy);
+ if(cached&&now-cached.at<30*60*1000)return chooseBestQuant(cached.profiles,policy,{maxBytes});
  const found=await Promise.all(source.filter(item=>item.roles.includes(kind)&&item.parametersB>=policy.minParametersB&&item.parametersB<policy.maxParametersB).map(async item=>{
   try{
    const response=await fetcher('https://huggingface.co/api/models/'+item.repo+'?blobs=true',{signal:AbortSignal.timeout(8000)});
@@ -57,17 +57,26 @@ async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now()
  }));
  const all=found.flat();
  if(all.length)discoveryCache.set(key,{at:now,profiles:all});
- return chooseBestQuant(all,policy);
+ return chooseBestQuant(all,policy,{maxBytes});
 }
 
 export async function discoverUncensoredProfiles(kind,{available=os.freemem(),total=os.totalmem(),fetcher=fetch,now=Date.now()}={}){
  const policy=modelMemoryPolicy({total,available});
  return discoverRegistry(registry,kind,policy,{fetcher,now,cacheKey:'uncensored:'+kind});
 }
-export async function discoverAdaptiveProfiles(kind,{available=os.freemem(),total=os.totalmem(),fetcher=fetch,now=Date.now()}={}){
+export async function discoverAdaptiveProfiles(kind,{available=os.freemem(),total=os.totalmem(),fetcher=fetch,now=Date.now(),maxBytes=Infinity}={}){
  const policy=modelMemoryPolicy({total,available});
- return discoverRegistry(adaptiveRegistry,kind,policy,{fetcher,now,cacheKey:'adaptive:'+kind});
+ return discoverRegistry(adaptiveRegistry,kind,policy,{fetcher,now,cacheKey:'adaptive:'+kind,maxBytes});
 }
+
+// Keep greetings and short conversational turns on a compact checkpoint.
+// This caps the complete selected GGUF download, not an arbitrary slice of a larger model.
+export function isLightweightRequest(question){
+ const q=String(question??'').trim();
+ if(!q||q.length>120||/\x60\x60\x60|\n\s*[-*] |\b(comprehensive|deep dive|step by step|compare|analy[sz]e|architect|debug|refactor|optimi[sz]e|implement|write code|build|design a system)\b/i.test(q))return false;
+ return true;
+}
+const LIGHT_REQUEST_MAX_BYTES=2_000_000_000;
 
 // On systems with 8 GiB RAM or less, only sub-1B checkpoints are eligible.
 // Above 8 GiB, only checkpoints with at least 1B parameters are eligible.
@@ -81,17 +90,18 @@ export async function chooseLarge(kind,question,{available=os.freemem(),total=os
   return small.sort((a,b)=>{const roleRank=p=>kind==='coding'&&/coder/i.test(p.id)?1:0;return roleRank(b)-roleRank(a)||a.bytes-b.bytes;});
  }
  let discovered=[];
- try{discovered=await discoverAdaptiveProfiles(kind,{available,total,fetcher});}catch{}
+ try{discovered=await discoverAdaptiveProfiles(kind,{available,total,fetcher,maxBytes});}catch{}
  let community=[];
  if(explicitLowRefusal)try{community=await discoverUncensoredProfiles(kind,{available,total,fetcher});}catch{}
- const pinned=profiles.map(p=>({...p,parametersB:p.parametersB??(p.id.includes('72')?72:32)})).filter(p=>p.roles.includes(kind)&&fitProfile(p,policy));
- const candidates=[...pinned,...discovered,...community].filter(p=>fitProfile(p,policy));
+ const pinned=profiles.map(p=>({...p,parametersB:p.parametersB??(p.id.includes('72')?72:32)})).filter(p=>p.roles.includes(kind)&&fitProfile(p,policy)&&p.bytes<=maxBytes);
+ const candidates=[...pinned,...discovered,...community].filter(p=>fitProfile(p,policy)&&p.bytes<=maxBytes);
  if(!candidates.length)throw Error('This host has more than 8 GiB RAM, so EvoAI requires a model with at least 1B parameters. No eligible checkpoint currently fits the available memory. Free memory, enable model discovery, or add a compatible 1B+ GGUF.');
  const unique=new Map();
  for(const p of candidates){const old=unique.get(p.id);if(!old||p.bytes<old.bytes)unique.set(p.id,p);}
  const ordered=[...unique.values()].sort((a,b)=>{
   const as=scores[kind]?.[a.sha256],bs=scores[kind]?.[b.sha256];
   if(Number.isFinite(as?.score)&&Number.isFinite(bs?.score)&&Math.abs(as.score-bs.score)>2)return bs.score-as.score;
+  if(lightweight)return a.parametersB-b.parametersB||a.bytes-b.bytes||(b.priority??0)-(a.priority??0);
   return b.parametersB-a.parametersB||(b.priority??0)-(a.priority??0);
  });
  return ordered;
