@@ -192,7 +192,7 @@ test('greetings use a compact full checkpoint instead of the largest available m
   siblings:[{rfilename:'model-Q4_K_M.gguf',size:1_200_000_000,lfs:{sha256:'8'.repeat(64)}}]
  };}});
  const selected=await chooseLarge('text','hi',{available:48*GiB,total:64*GiB,fetcher});
- assert.ok(selected.length>0);
+ assert.equal(selected.length,1,'a greeting should provision exactly one model');
  assert.ok(selected.every(p=>p.bytes<=2_000_000_000));
  assert.ok(selected.every(p=>p.parametersB>=1));
  assert.equal(selected[0].parametersB,1.7);
