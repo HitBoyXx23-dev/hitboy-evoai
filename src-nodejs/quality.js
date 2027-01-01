@@ -1,81 +1,95 @@
 import os from 'node:os';
 import profiles from './large.json' with {type:'json'};
 import registry from './uncensored-models.json' with {type:'json'};
+import adaptiveRegistry from './adaptive-models.json' with {type:'json'};
 import {autoProfiles,needsCollaboration} from './auto-language.js';
 export const largeProfiles=profiles;
 export const fallbackProfiles=autoProfiles;
 export const uncensoredRegistry=registry;
+export const adaptiveModelRegistry=adaptiveRegistry;
 export function clearModelDiscoveryCache(){discoveryCache.clear();}
 
 const GiB=2**30;
-const RUNTIME_RESERVE=4*GiB;
+const MiB=2**20;
 const QUANT_RANK={Q2_K:1,Q3_K_S:2,Q3_K_M:3,Q3_K_L:4,Q4_0:4,Q4_K_S:5,Q4_K_M:6,Q4_K_L:7,Q5_0:7,Q5_K_S:8,Q5_K_M:9,Q5_K_L:10,Q6_K:11,Q8_0:12,F16:13,BF16:14};
 const discoveryCache=new Map();
 const quantOf=name=>Object.keys(QUANT_RANK).sort((a,b)=>b.length-a.length).find(q=>new RegExp('(?:^|[-_.])'+q+'(?:[-_.]|$)','i').test(name.toUpperCase()))??null;
 const shaOf=file=>file.lfs?.sha256??(file.lfs?.oid?.startsWith('sha256:')?file.lfs.oid.slice(7):null);
-function fittingCommunityProfiles(profiles,available){
+export function modelMemoryPolicy({total=os.totalmem(),available=os.freemem()}={}){
+ if(!Number.isFinite(total)||!Number.isFinite(available)||total<=0||available<0)throw Error('Invalid host memory measurements');
+ const lowMemory=total<=8*GiB;
+ const reserve=Math.min(4*GiB,Math.max(512*MiB,total*0.18));
+ return Object.freeze({total,available,reserve,budget:Math.max(0,available-reserve),tier:lowMemory?'under-1b':'1b-plus',minParametersB:lowMemory?0:1,maxParametersB:lowMemory?1:Infinity});
+}
+function fitProfile(p,policy){
+ const params=Number(p.parametersB);
+ return Number.isFinite(params)&&params>=policy.minParametersB&&params<policy.maxParametersB&&p.bytes+256*MiB<=policy.budget;
+}
+function chooseBestQuant(profiles,policy){
  const groups=new Map();
- for(const p of profiles.filter(x=>x.bytes+RUNTIME_RESERVE<=available)){
-  const current=groups.get(p.id);
-  if(!current||QUANT_RANK[p.quant]>QUANT_RANK[current.quant])groups.set(p.id,p);
+ for(const p of profiles.filter(p=>fitProfile(p,policy))){
+  const old=groups.get(p.id);
+  if(!old||QUANT_RANK[p.quant]>QUANT_RANK[old.quant])groups.set(p.id,p);
  }
  return [...groups.values()];
 }
-
-export async function discoverUncensoredProfiles(kind,{available=os.freemem(),fetcher=fetch,now=Date.now()}={}){
- const cacheKey=kind;
- const cached=discoveryCache.get(cacheKey);
- if(cached&&now-cached.at<30*60*1000)return fittingCommunityProfiles(cached.profiles,available);
- const candidates=registry.filter(item=>item.roles.includes(kind));
- const found=await Promise.all(candidates.map(async item=>{
+async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now(),cacheKey=kind}={}){
+ const key=cacheKey;
+ const cached=discoveryCache.get(key);
+ if(cached&&now-cached.at<30*60*1000)return chooseBestQuant(cached.profiles,policy);
+ const found=await Promise.all(source.filter(item=>item.roles.includes(kind)&&item.parametersB>=policy.minParametersB&&item.parametersB<policy.maxParametersB).map(async item=>{
   try{
    const response=await fetcher('https://huggingface.co/api/models/'+item.repo+'?blobs=true',{signal:AbortSignal.timeout(8000)});
-   if(!response.ok) return null;
+   if(!response.ok)return [];
    const data=await response.json();
-   if(typeof data.sha!=='string'||!Array.isArray(data.siblings))return null;
-   const files=data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\d{5}-of-\d{5}\.gguf$/i.test(f.rfilename))
-    .map(f=>({name:f.rfilename,bytes:f.size,sha256:shaOf(f),quant:quantOf(f.rfilename)}))
-    .filter(f=>Number.isSafeInteger(f.bytes)&&f.bytes>0&&/^[a-f0-9]{64}$/i.test(f.sha256??'')&&f.quant&&QUANT_RANK[f.quant]);
-   return files.map(file=>Object.freeze({id:'community-'+item.id,repo:item.repo,revision:data.sha,filename:file.name,bytes:file.bytes,sha256:file.sha256.toLowerCase(),
-    roles:item.roles,parametersB:item.parametersB,variable:'EVOAI_COMMUNITY_'+item.id.toUpperCase().replace(/[^A-Z0-9]+/g,'_'),
-    family:'community-low-refusal',tags:item.tags,priority:item.priority,quant:file.quant}));
-  }catch{return null;}
+   if(typeof data.sha!=='string'||!Array.isArray(data.siblings))return [];
+   return data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\\d{5}-of-\\d{5}\\.gguf$/i.test(f.rfilename))
+    .map(file=>({id:item.id,repo:item.repo,revision:data.sha,filename:file.rfilename,bytes:file.size,sha256:shaOf(file),quant:quantOf(file.rfilename),
+     parametersB:item.parametersB,roles:item.roles,variable:'EVOAI_MODEL_'+item.id.toUpperCase().replace(/[^A-Z0-9]+/g,'_'),
+     family:item.tags?.includes('uncensored')||item.tags?.includes('abliterated')?'community-low-refusal':'community-standard',tags:item.tags??[],priority:item.priority??0}))
+    .filter(p=>Number.isSafeInteger(p.bytes)&&p.bytes>0&&/^[a-f0-9]{64}$/i.test(p.sha256??'')&&p.quant&&QUANT_RANK[p.quant]);
+  }catch{return [];}
  }));
- const profilesFound=found.flat().filter(Boolean);
- discoveryCache.set(cacheKey,{at:now,profiles:profilesFound});
- return fittingCommunityProfiles(profilesFound,available);
+ const all=found.flat();
+ discoveryCache.set(key,{at:now,profiles:all});
+ return chooseBestQuant(all,policy);
 }
 
-// Metadata discovery is allow-listed. Only single-file GGUF checkpoints with a
-// published SHA-256 and a supported quantization are eligible for auto-download.
-export async function chooseLarge(kind,question,{available=os.freemem(),scores={},fetcher=fetch}={}){
- const complex=needsCollaboration(question);
- const large=profiles.filter(p=>p.roles.includes(kind)).map(p=>{
-  const record=scores[kind]?.[p.sha256];
-  const measured=Number.isFinite(record?.score)&&record.score>=0&&record.score<=100&&
-   Number.isFinite(record?.ms)&&record.ms>0;
-  return {p,measured,score:measured?record.score:0,ms:measured?record.ms:Infinity};
- });
- const fit=large.filter(x=>x.p.bytes+RUNTIME_RESERVE<=available);
- const lightweight=autoProfiles.filter(p=>p.roles.includes(kind)&&p.bytes+RUNTIME_RESERVE<=available);
- let community=[];
- try{community=await discoverUncensoredProfiles(kind,{available,fetcher});}catch{}
- const explicitLowRefusal=process.env.EVOAI_MODEL_PREFERENCE==='uncensored'||/\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\b/i.test(question);
- const communitySorted=community.sort((a,b)=>b.parametersB-a.parametersB||b.priority-a.priority);
- if(explicitLowRefusal&&communitySorted.length)return [...communitySorted,...fit.sort((a,b)=>b.p.bytes-a.p.bytes).map(x=>x.p),...lightweight];
- if(fit.length){
-  const best=Math.max(...fit.map(x=>x.score));
-  const eligible=fit.filter(x=>!fit.some(y=>y.measured)||(x.measured&&x.score>=best-(complex?0:2)));
-  eligible.sort((a,b)=>a.ms-b.ms||(complex?b.p.bytes-a.p.bytes:a.p.bytes-b.p.bytes));
-  return [eligible[0].p,...communitySorted,...lightweight.filter(p=>p.id!==eligible[0].p.id)];
+export async function discoverUncensoredProfiles(kind,{available=os.freemem(),total=os.totalmem(),fetcher=fetch,now=Date.now()}={}){
+ const policy=modelMemoryPolicy({total,available});
+ return discoverRegistry(registry,kind,policy,{fetcher,now,cacheKey:'uncensored:'+kind});
+}
+export async function discoverAdaptiveProfiles(kind,{available=os.freemem(),total=os.totalmem(),fetcher=fetch,now=Date.now()}={}){
+ const policy=modelMemoryPolicy({total,available});
+ return discoverRegistry(adaptiveRegistry,kind,policy,{fetcher,now,cacheKey:'adaptive:'+kind});
+}
+
+// On systems with 8 GiB RAM or less, only sub-1B checkpoints are eligible.
+// Above 8 GiB, only checkpoints with at least 1B parameters are eligible.
+export async function chooseLarge(kind,question,{available=os.freemem(),total=os.totalmem(),scores={},fetcher=fetch}={}){
+ const policy=modelMemoryPolicy({total,available});
+ const lowMemory=policy.tier==='under-1b';
+ const explicitLowRefusal=process.env.EVOAI_MODEL_PREFERENCE==='uncensored'||/\\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\\b/i.test(question);
+ const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy));
+ if(lowMemory){
+  if(!small.length)throw Error('This host has '+(total/GiB).toFixed(1)+' GiB RAM. EvoAI requires a model below 1B parameters on systems with 8 GiB RAM or less, but no eligible small checkpoint fits current free memory.');
+  return small.sort((a,b)=>a.bytes-b.bytes);
  }
- if(communitySorted.length)return [...communitySorted,...lightweight];
- if(lightweight.length)return lightweight;
- const smallest=[...large.map(x=>x.p),...autoProfiles.filter(p=>p.roles.includes(kind))]
-  .reduce((a,b)=>!a||b.bytes<a.bytes?b:a,null);
- if(!smallest)throw Error('No supported local model is configured for '+kind+'.');
- const required=Math.ceil((smallest.bytes+RUNTIME_RESERVE)/GiB);
- throw Error('Not enough free host RAM for a '+kind+' model. EvoAI needs at least '+required+' GiB free for its smallest supported checkpoint and runtime reserve. Close memory-heavy applications or use a machine with more RAM, then retry.');
+ let discovered=[];
+ try{discovered=await discoverAdaptiveProfiles(kind,{available,total,fetcher});}catch{}
+ let community=[];
+ if(explicitLowRefusal)try{community=await discoverUncensoredProfiles(kind,{available,total,fetcher});}catch{}
+ const pinned=profiles.filter(p=>p.roles.includes(kind)&&fitProfile({...p,parametersB:p.parametersB??(p.id.includes('72')?72:32)},policy));
+ const candidates=[...pinned,...discovered,...community].filter(p=>fitProfile(p,policy));
+ if(!candidates.length)throw Error('This host has more than 8 GiB RAM, so EvoAI requires a model with at least 1B parameters. No eligible checkpoint currently fits the available memory. Free memory, enable model discovery, or add a compatible 1B+ GGUF.');
+ const unique=new Map();
+ for(const p of candidates){const old=unique.get(p.id);if(!old||p.bytes<old.bytes)unique.set(p.id,p);}
+ const ordered=[...unique.values()].sort((a,b)=>{
+  const as=scores[kind]?.[a.sha256],bs=scores[kind]?.[b.sha256];
+  if(Number.isFinite(as?.score)&&Number.isFinite(bs?.score)&&Math.abs(as.score-bs.score)>2)return bs.score-as.score;
+  return b.parametersB-a.parametersB||(b.priority??0)-(a.priority??0);
+ });
+ return ordered;
 }
 
 import {benchmark} from './benchmark.js';
