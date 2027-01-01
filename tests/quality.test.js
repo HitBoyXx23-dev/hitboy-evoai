@@ -208,3 +208,10 @@ test('only greetings and simple factual prompts use compact routing',()=>{
  assert.equal(isLightweightRequest('Write a JavaScript application'),false);
  assert.equal(isLightweightRequest('Compare these three architectures in detail'),false);
 });
+
+test('low-memory greetings provision only one sub-1B checkpoint',async()=>{
+ clearModelDiscoveryCache();
+ const selected=await chooseLarge('text','hi',{available:6*GiB,total:8*GiB,fetcher:noNetwork});
+ assert.equal(selected.length,1);
+ assert.ok(selected[0].parametersB<1);
+});
