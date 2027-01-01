@@ -1,4 +1,4 @@
-import {largeProfiles,chooseLarge,calibrate} from './quality.js';
+import {largeProfiles,fallbackProfiles,chooseLarge,calibrate} from './quality.js';
 import {autoPrepareLanguage} from "./auto-provision.js";
 import {readProviders,providerRouter} from "./provider-router.js";
 import {autoLanguageRouter,createLocalAssetVerifier,inferLanguageRole} from './auto-language.js';
@@ -76,7 +76,7 @@ async function run(asset,prompt,options){
 }
 const localRouter=autoLanguageRouter({
  prepare:autoPrepareLanguage(),
- profiles:largeProfiles,choose:(kind,q)=>chooseLarge(kind,q,{scores}),autoCollaborate:false,
+ profiles:[...largeProfiles,...fallbackProfiles],choose:(kind,q)=>chooseLarge(kind,q,{scores}),autoCollaborate:false,
  generate:(asset,q,o)=>generateVisible((selected,text,options)=>run(selected,text,options),asset,q,o),
  onSelected:r=>console.log('Automatic '+r.kind+' model: '+r.selected+(r.synthesized?' (collaboration: '+r.contributors.join(', ')+')':'')+(r.attempts.length?' (after '+r.attempts.map(x=>x.id+': '+x.state).join(', ')+')':'')),
 });
