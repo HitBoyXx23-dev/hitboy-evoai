@@ -43,7 +43,7 @@ async function discoverRegistry(source,kind,policy,{fetcher=fetch,now=Date.now()
    if(!response.ok)return [];
    const data=await response.json();
    if(typeof data.sha!=='string'||!Array.isArray(data.siblings))return [];
-   return data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\\d{5}-of-\\d{5}\\.gguf$/i.test(f.rfilename))
+   return data.siblings.filter(f=>typeof f.rfilename==='string'&&f.rfilename.toLowerCase().endsWith('.gguf')&&!/-\d{5}-of-\d{5}\\.gguf$/i.test(f.rfilename))
     .map(file=>({id:item.id,repo:item.repo,revision:data.sha,filename:file.rfilename,bytes:file.size,sha256:shaOf(file),quant:quantOf(file.rfilename),
      parametersB:item.parametersB,roles:item.roles,variable:'EVOAI_MODEL_'+item.id.toUpperCase().replace(/[^A-Z0-9]+/g,'_'),
      family:item.tags?.includes('uncensored')||item.tags?.includes('abliterated')?'community-low-refusal':'community-standard',tags:item.tags??[],priority:item.priority??0}))
@@ -69,7 +69,7 @@ export async function discoverAdaptiveProfiles(kind,{available=os.freemem(),tota
 export async function chooseLarge(kind,question,{available=os.freemem(),total=os.totalmem(),scores={},fetcher=fetch}={}){
  const policy=modelMemoryPolicy({total,available});
  const lowMemory=policy.tier==='under-1b';
- const explicitLowRefusal=process.env.EVOAI_MODEL_PREFERENCE==='uncensored'||/\\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\\b/i.test(question);
+ const explicitLowRefusal=process.env.EVOAI_MODEL_PREFERENCE==='uncensored'||/\b(uncensored|unfiltered|abliterated|heretic|low[- ]refusal|less restrictive)\b/i.test(question);
  const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy));
  if(lowMemory){
   if(!small.length)throw Error('This host has '+(total/GiB).toFixed(1)+' GiB RAM. EvoAI requires a model below 1B parameters on systems with 8 GiB RAM or less, but no eligible small checkpoint fits current free memory.');
