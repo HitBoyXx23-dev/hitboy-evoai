@@ -90,7 +90,7 @@ export function autoLanguageRouter({profiles=autoProfiles,prepare=createLocalAss
      }
     }catch(e){signal?.throwIfAborted();attempts.push({id:alternate.id,state:'collaboration unavailable; primary answer retained'});}
    }
-   last={kind,selected:p.id,repo:p.repo,revision:p.revision,sha256:p.sha256,attempts,contributors,synthesized};
+   last={kind,selected:p.id,repo:p.repo,revision:p.revision,sha256:p.sha256,filename:p.filename,bytes:p.bytes,quant:p.quant,family:p.family,tags:p.tags,attempts,contributors,synthesized};
    onSelected(last);onTextChunk?.(answer);
    return answer;
   }
