@@ -1,5 +1,26 @@
 [
   {
+    "id": "tiny-general",
+    "parametersB": 0.5,
+    "weightGB": 0.5,
+    "uri": "hf:Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M",
+    "tasks": [
+      "general",
+      "math"
+    ],
+    "filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+  },
+  {
+    "id": "tiny-coder",
+    "parametersB": 0.5,
+    "weightGB": 0.5,
+    "uri": "hf:Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q4_K_M",
+    "tasks": [
+      "code"
+    ],
+    "filename": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+  },
+  {
     "id": "core-small",
     "parametersB": 4,
     "weightGB": 3,
