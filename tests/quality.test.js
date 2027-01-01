@@ -62,3 +62,14 @@ test('does not discover files without a verifiable SHA-256',async()=>{
  const found=await discoverUncensoredProfiles('text',{available:16*GiB,fetcher,now:Date.now()+2*60*60*1000});
  assert.equal(found.length,0);
 });
+
+test('prioritizes the low-refusal registry when the request asks for it',async()=>{
+ clearModelDiscoveryCache();
+ const fetcher=async()=>({ok:true,async json(){return {
+  sha:'c'.repeat(40),
+  siblings:[{rfilename:'model-Q4_K_M.gguf',size:1024*1024*1024,lfs:{sha256:'d'.repeat(64)}}]
+ };}});
+ const selected=await chooseLarge('text','Please use an uncensored model for this request',{available:64*GiB,fetcher});
+ assert.equal(selected[0].family,'community-low-refusal');
+ assert.ok(selected[0].filename.endsWith('.gguf'));
+});
