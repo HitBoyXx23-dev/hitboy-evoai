@@ -54,7 +54,7 @@ export function autoLanguageRouter({profiles=autoProfiles,prepare=createLocalAss
   const {signal,onTextChunk,collaborate,...opts}=options;
   signal?.throwIfAborted();
   if(!['text','coding'].includes(kind)||typeof question!=='string'||!question.trim())throw Error('Text or coding request required');
-  const candidates=choose?choose(kind,question):profiles.filter(p=>p.roles.includes(kind)),attempts=[];
+  const candidates=choose?await choose(kind,question):profiles.filter(p=>p.roles.includes(kind)),attempts=[];
   last={kind,selected:null,attempts};
   for(const p of candidates){
    signal?.throwIfAborted();
