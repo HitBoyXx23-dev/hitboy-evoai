@@ -6,6 +6,7 @@ import {dirname,resolve} from 'node:path';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const options=JSON.parse(await readFile(resolve(root,'src-nodejs/model-options.json'),'utf8'));
+const {areas,categoryCounts}=await import('../src-nodejs/capabilities.js');
 const selectableCategories=['text','coding','reasoning','math','image','vision','video','music','speech','audio','transcribe','3d'];
 
 test('every selectable model category exposes exactly 21 unique candidates',()=>{
@@ -22,4 +23,12 @@ test('uncensored is a cross-category opt-in mode, not a task category',()=>{
  assert.ok(Array.isArray(options.uncensored));
  assert.ok(options.uncensored.length>0);
  assert.equal(selectableCategories.includes('uncensored'),false);
+});
+
+test('research capability catalog uses the same balanced source of truth',()=>{
+ for(const category of selectableCategories){
+  assert.deepEqual(areas[category],options[category].map(model=>model.id));
+  assert.equal(categoryCounts[category],21);
+ }
+ assert.equal(Object.keys(areas).length,selectableCategories.length);
 });
