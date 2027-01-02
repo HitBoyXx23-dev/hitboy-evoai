@@ -22,7 +22,7 @@ export function isMainLanguageModelGGUF(filename){
 }
 export function modelMemoryPolicy({total=os.totalmem(),available=os.freemem()}={}){
  if(!Number.isFinite(total)||!Number.isFinite(available)||total<=0||available<0)throw Error('Invalid host memory measurements');
- const lowMemory=total<=8*GiB;
+ const lowMemory=total<8*GiB;
  const reserve=Math.min(4*GiB,Math.max(512*MiB,total*0.18));
  return Object.freeze({total,available,reserve,budget:Math.max(0,available-reserve),tier:lowMemory?'under-1b':'1b-plus',minParametersB:lowMemory?0:1,maxParametersB:lowMemory?1:Infinity});
 }
@@ -78,8 +78,8 @@ export function isLightweightRequest(question){
 }
 const LIGHT_REQUEST_MAX_BYTES=2_000_000_000;
 
-// On systems with 8 GiB RAM or less, only sub-1B checkpoints are eligible.
-// Above 8 GiB, only checkpoints with at least 1B parameters are eligible.
+// Below 8 GiB RAM, only sub-1B checkpoints are eligible.
+// At 8 GiB or above, only checkpoints with at least 1B parameters are eligible.
 export async function chooseLarge(kind,question,{available=os.freemem(),total=os.totalmem(),scores={},fetcher=fetch}={}){
  const policy=modelMemoryPolicy({total,available});
  const lowMemory=policy.tier==='under-1b';
@@ -88,7 +88,7 @@ export async function chooseLarge(kind,question,{available=os.freemem(),total=os
  const maxBytes=lightweight?LIGHT_REQUEST_MAX_BYTES:Infinity;
  const small=autoProfiles.filter(p=>p.roles.includes(kind)&&fitProfile(p,policy)&&p.bytes<=maxBytes);
  if(lowMemory){
-  if(!small.length)throw Error('This host has '+(total/GiB).toFixed(1)+' GiB RAM. EvoAI requires a model below 1B parameters on systems with 8 GiB RAM or less, but no eligible small checkpoint fits current free memory.');
+  if(!small.length)throw Error('This host has '+(total/GiB).toFixed(1)+' GiB RAM. EvoAI requires a model below 1B parameters on systems with less than 8 GiB RAM, but no eligible small checkpoint fits current free memory.');
   const orderedSmall=small.sort((a,b)=>{const roleRank=p=>kind==='coding'&&/coder/i.test(p.id)?1:0;return roleRank(b)-roleRank(a)||a.bytes-b.bytes;});
   return lightweight?orderedSmall.slice(0,1):orderedSmall;
  }
@@ -98,7 +98,7 @@ export async function chooseLarge(kind,question,{available=os.freemem(),total=os
  if(explicitLowRefusal)try{community=await discoverUncensoredProfiles(kind,{available,total,fetcher});}catch{}
  const pinned=profiles.map(p=>({...p,parametersB:p.parametersB??(p.id.includes('72')?72:32)})).filter(p=>p.roles.includes(kind)&&fitProfile(p,policy)&&p.bytes<=maxBytes);
  const candidates=[...pinned,...discovered,...community].filter(p=>fitProfile(p,policy)&&p.bytes<=maxBytes);
- if(!candidates.length)throw Error('This host has more than 8 GiB RAM, so EvoAI requires a model with at least 1B parameters. No eligible checkpoint currently fits the available memory. Free memory, enable model discovery, or add a compatible 1B+ GGUF.');
+ if(!candidates.length)throw Error('This host has 8 GiB RAM or more, so EvoAI requires a model with at least 1B parameters. No eligible checkpoint currently fits the available memory. Free memory, enable model discovery, or add a compatible 1B+ GGUF.');
  const unique=new Map();
  for(const p of candidates){const old=unique.get(p.id);if(!old||p.bytes<old.bytes)unique.set(p.id,p);}
  const ordered=[...unique.values()].sort((a,b)=>{
