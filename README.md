@@ -190,10 +190,8 @@ EvoAI applies a hard parameter-count rule using the machine's **total physical R
 
 | Installed system RAM | Eligible model sizes |
 | --- | --- |
-| 2 GiB | Below 1 billion parameters |
-| 4 GiB | Below 1 billion parameters |
 | Below 8 GiB | Below 1 billion parameters |
-| More than 8 GiB | 1 billion parameters or larger |
+| 8 GiB or more | 1 billion parameters or larger |
 
 The 8 GiB boundary is intentional: a machine with exactly 8 GiB uses the 1B+ tier. Only machines with less than 8 GiB use the sub-1B tier.
 
