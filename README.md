@@ -137,7 +137,7 @@ Individual commands can have additional options and setup requirements. The exam
 
 ## Model catalog balance
 
-The selectable model-option catalog maintains **21 candidates in every task category**: text, coding, image, vision, video, music, speech, transcription, and 3D. A regression test enforces the same count and unique model IDs in each category. The uncensored list is a cross-category opt-in mode, not a separate task category.
+The selectable model-option catalog maintains **21 candidates in every task category**: text, coding, reasoning, math, image, vision, video, music, speech, audio understanding, transcription, and 3D. A regression test enforces the same count and unique model IDs in each category. The uncensored list is a cross-category opt-in mode, not a separate task category.
 
 These are catalog candidates, not a claim that all 21 are already installed or supported by the active runtime. Before provisioning, each backend must check repository availability, supported format, required auxiliary assets, hardware budget, and runtime compatibility. Failed or incompatible candidates must be skipped without downloading their weights.
 
@@ -195,7 +195,7 @@ EvoAI applies a hard parameter-count rule using the machine's **total physical R
 | Below 8 GiB | Below 1 billion parameters |
 | More than 8 GiB | 1 billion parameters or larger |
 
-The 8 GiB boundary is intentional: a machine with exactly 8 GiB still uses the sub-1B tier. A machine with 8 GiB or more uses the 1B+ tier.
+The 8 GiB boundary is intentional: a machine with exactly 8 GiB uses the 1B+ tier. Only machines with less than 8 GiB use the sub-1B tier.
 
 - Low-memory systems use the pinned SmolLM2 360M text model or Qwen2.5 Coder 0.5B / Qwen2.5 0.5B for coding-compatible requests.
 - Higher-memory systems discover compatible 1B+ GGUF checkpoints from the adaptive model registry, then select a quantization that fits the current free-memory budget.
