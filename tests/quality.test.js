@@ -14,13 +14,13 @@ test('uses the large text model when enough host RAM is available',async()=>{
 
 test('falls back to a lightweight text model when large checkpoints do not fit',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('text','Explain this topic',{available:6*GiB,total:8*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('text','Explain this topic',{available:6*GiB,total:7.5*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'local-smollm2-360m');
 });
 
 test('falls back to the lightweight coding model when large checkpoints do not fit',async()=>{
  clearModelDiscoveryCache();
- const selected=await chooseLarge('coding','Write a JavaScript function',{available:6*GiB,total:8*GiB,fetcher:noNetwork});
+ const selected=await chooseLarge('coding','Write a JavaScript function',{available:6*GiB,total:7.5*GiB,fetcher:noNetwork});
  assert.equal(selected[0].id,'local-qwen25-coder');
 });
 
@@ -75,16 +75,16 @@ test('prioritizes the low-refusal registry when the request asks for it',async()
  assert.ok(selected[0].filename.endsWith('.gguf'));
 });
 
-test('2 GiB, 4 GiB and 8 GiB systems are restricted to models below 1B',()=>{
- for(const total of [2,4,8].map(x=>x*GiB)){
+test('systems below 8 GiB are restricted to models below 1B',()=>{
+ for(const total of [2,4,7.5].map(x=>x*GiB)){
   const policy=modelMemoryPolicy({total,available:total*0.8});
   assert.equal(policy.tier,'under-1b');
   assert.equal(policy.maxParametersB,1);
  }
 });
 
-test('systems above 8 GiB require models with at least 1B parameters',()=>{
- for(const total of [9,16,32].map(x=>x*GiB)){
+test('8 GiB and larger systems require models with at least 1B parameters',()=>{
+ for(const total of [8,9,16,32].map(x=>x*GiB)){
   const policy=modelMemoryPolicy({total,available:total*0.8});
   assert.equal(policy.tier,'1b-plus');
   assert.equal(policy.minParametersB,1);
