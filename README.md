@@ -203,7 +203,7 @@ The 8 GiB boundary is intentional: a machine with exactly 8 GiB uses the 1B+ tie
 - Uncensored/abliterated models are never selected just because they exist in the catalog. They are considered only when explicitly requested or enabled through `EVOAI_MODEL_PREFERENCE=uncensored`, and they must still pass the RAM-tier rule.
 - Manual `models:install` commands use the same selector, so `all` means the selected text and coding checkpoints for this machine, not every catalog entry.
 
-The router fails closed if it cannot find a model in the required parameter tier. It does not silently use a 0.5B model on a system above 8 GiB, or a 1B+ model on an 8 GiB-or-smaller system. A model being listed in the research catalog does not mean its repository, checkpoint, or runtime has been verified; the downloader requires a discovered file size, supported GGUF quantization, pinned revision, and SHA-256.
+The router fails closed if it cannot find a model in the required parameter tier. It does not silently use a 0.5B model on a system above 8 GiB, or a 1B+ model on a system with less than 8 GiB RAM. A model being listed in the research catalog does not mean its repository, checkpoint, or runtime has been verified; the downloader requires a discovered file size, supported GGUF quantization, pinned revision, and SHA-256.
 
 ## Model calibration
 
