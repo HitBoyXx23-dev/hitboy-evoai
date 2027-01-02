@@ -6,7 +6,7 @@ import {dirname,resolve} from 'node:path';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const options=JSON.parse(await readFile(resolve(root,'src-nodejs/model-options.json'),'utf8'));
-const selectableCategories=['text','coding','image','vision','video','music','speech','transcribe','3d'];
+const selectableCategories=['text','coding','reasoning','math','image','vision','video','music','speech','audio','transcribe','3d'];
 
 test('every selectable model category exposes exactly 21 unique candidates',()=>{
  for(const category of selectableCategories){
