@@ -98,8 +98,8 @@ EvoAI chooses a model based on the request, total system RAM, and current free h
 
 | Total system RAM | Eligible models | Example route |
 | --- | --- | --- |
-| 2, 4, or 8 GiB | Below 1B parameters only | SmolLM2 360M for text; Qwen2.5 Coder 0.5B for coding |
-| More than 8 GiB | 1B parameters or larger only | Discover compatible 1.5B, 1.7B, 3B, 4B, and larger GGUFs |
+| Below 8 GiB | Below 1B parameters only | SmolLM2 360M for text; Qwen2.5 Coder 0.5B for coding |
+| 8 GiB or more | 1B parameters or larger only | Discover compatible 1.5B, 1.7B, 3B, 4B, and larger GGUFs |
 
 On higher-memory systems, EvoAI checks the adaptive model registry and chooses the largest eligible checkpoint whose verified quantized file and runtime headroom fit. The pinned Qwen2.5 32B and 72B checkpoints are considered only when their full selected GGUF files fit. EvoAI verifies file size and SHA-256 before accepting a downloaded checkpoint. Actual storage requirements are higher once dependencies, caches, and other assets are included.
 
@@ -192,10 +192,10 @@ EvoAI applies a hard parameter-count rule using the machine's **total physical R
 | --- | --- |
 | 2 GiB | Below 1 billion parameters |
 | 4 GiB | Below 1 billion parameters |
-| 8 GiB | Below 1 billion parameters |
+| Below 8 GiB | Below 1 billion parameters |
 | More than 8 GiB | 1 billion parameters or larger |
 
-The 8 GiB boundary is intentional: a machine with exactly 8 GiB still uses the sub-1B tier. A machine with more than 8 GiB uses the 1B+ tier.
+The 8 GiB boundary is intentional: a machine with exactly 8 GiB still uses the sub-1B tier. A machine with 8 GiB or more uses the 1B+ tier.
 
 - Low-memory systems use the pinned SmolLM2 360M text model or Qwen2.5 Coder 0.5B / Qwen2.5 0.5B for coding-compatible requests.
 - Higher-memory systems discover compatible 1B+ GGUF checkpoints from the adaptive model registry, then select a quantization that fits the current free-memory budget.
